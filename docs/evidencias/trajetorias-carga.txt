@@ -1,0 +1,30 @@
+# Trajetórias: carga do lote minimizado, reprocessamento e insert-only
+# Gerado por orchestration/evidencias_trajetorias.sh em 2026-11-30T19:10Z
+
+$ sha256sum -c (conferência do lote, como o loader faz)
+cursos.csv: OK
+vinculos.csv.gz: OK
+MANIFESTO.json: OK
+
+$ docker compose run --rm --no-deps loader python carregar_trajetorias.py   # segunda execução
+Trajetórias: lote trajetorias_unb_2025-06-17, 157 cursos, 131563 vínculos: idêntico (reprocessamento).
+
+-- desfecho dos vínculos do lote
+    desfecho    | vinculos 
+----------------+----------
+ formado        |    43262
+ ativo          |    37593
+ evasao         |    36798
+ troca_de_curso |     9093
+ outro          |     2840
+ trancado       |     1977
+
+-- insert-only: tentar alterar um vínculo
+ERROR:  vinculo é insert-only: UPDATE não é permitido (ver docs/historico.md)
+CONTEXT:  PL/pgSQL function bloqueia_alteracao() line 3 at RAISE
+
+-- nenhuma coluna que identifique a pessoa no schema trajetoria
+ table_name |                                                                                                                                                          colunas                                                                                                                                                          
+------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ vinculo    | lote, id_vinculo, fonte, curso_nome, curso_chave, campus, unidade_origem, ano_ingresso, forma_ingresso, forma_ingresso_original, cota, grupo_cota, sexo, raca_cor, faixa_etaria, assistencia_estudantil, desfecho, motivo_saida, ano_saida, periodo_saida, saida_aproximada, semestres_cursados, coletado_em, ingerido_em
+

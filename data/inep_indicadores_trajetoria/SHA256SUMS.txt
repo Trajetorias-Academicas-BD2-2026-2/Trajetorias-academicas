@@ -1,0 +1,2 @@
+f151b0678f01644728e2623eca639dbb09a165fda25dc763437c79006480db28  curso_coorte.csv.gz
+9abe4fe64412b1101ad94f3c56a0fc1cd6f54c343e0150fc2f3c85aa7defcf5b  MANIFESTO.json

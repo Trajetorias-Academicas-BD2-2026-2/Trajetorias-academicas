@@ -3,221 +3,327 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lugares guardados · Engenharias do Gama</title>
-<meta name="description" content="Quantos lugares as turmas da UnB guardam para cada curso de engenharia do Campus Gama, de 2022 a 2026.">
+<title>Trajetórias UnB</title>
+<meta name="description" content="Cem calouros entram na UnB. Quantos saem de diploma na mão, quantos desistem, quanto tempo leva? Todos os cursos, por cota e forma de ingresso, com dados abertos da UnB.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --noite: #14213D;
-  --noite-2: #1C2C50;
-  --noite-3: #26385F;
-  --giz: #F4F6FB;
-  --giz-2: #E6EAF3;
-  --texto-claro: #F4F6FB;
-  --texto-claro-2: #B9C3D9;
-  --texto-escuro: #14213D;
-  --texto-escuro-2: #4E5B78;
-  --soft: #4C8DFF;
-  --aero: #9B7BFF;
-  --auto: #FF7A59;
-  --elet: #2BC4A9;
-  --energ: #FFC145;
-  --livre: #5C6A8A;
-  --livre-claro: #C9D0DF;
-  --fcte: #4C8DFF;
-  --mat: #FF7A59;
-  --fis: #FFC145;
-  --ganho: #2BC4A9;
-  --perda: #FF7A59;
+  --noite: #14213D; --noite-2: #1C2C50; --noite-3: #26385F;
+  --giz: #F4F6FB; --giz-2: #E6EAF3; --giz-3: #D5DBE8;
+  --texto-claro: #F4F6FB; --texto-claro-2: #B9C3D9;
+  --texto-escuro: #14213D; --texto-escuro-2: #4E5B78;
+  --energ: #FFC145; --soft: #4C8DFF; --elet: #2BC4A9;
+  /* desfechos: paleta validada (dataviz/validate_palette.js) no fundo escuro e no claro */
+  --c-formado: #1BA58D; --c-matric: #BF8E22; --c-troca: #8B74F0; --c-evasao: #E8603C;
+  --c-calouro: #8C9AB8;
+  --capelo-vazio: #33466F;
+  --grade: rgba(255,255,255,.10);
   --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --corpo: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
 }
+.clara { --c-formado: #15937E; --c-matric: #A87A14; --c-troca: #7A62E6; --c-evasao: #D9532F; --c-calouro: #9AA6BF; --capelo-vazio: #D5DBE8; --grade: rgba(20,33,61,.12); }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--noite); color: var(--texto-claro); font: 400 18px/1.55 var(--corpo); }
 h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
-button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--energ); outline-offset: 3px; border-radius: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- estrutura das cenas ---------- */
-.cena { min-height: 100svh; padding: clamp(64px, 10vh, 120px) 24px; display: grid; align-content: center; position: relative; overflow: hidden; }
+/* ---------- header ---------- */
+.topo { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: rgba(20,33,61,.92); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.07); }
+.topo .barra-topo { display: flex; align-items: center; gap: 20px; padding: 12px 24px; max-width: 1200px; margin: 0 auto; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 800 20px/1 var(--display); letter-spacing: -.01em; white-space: nowrap; }
+.logo svg { color: var(--energ); }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav a { text-decoration: none; padding: 8px 12px; border-radius: 999px; font-weight: 600; font-size: 15px; color: var(--texto-claro-2); white-space: nowrap; }
+.nav a:hover { color: var(--texto-claro); background: rgba(255,255,255,.06); }
+.nav a[aria-current="page"] { color: var(--noite); background: var(--energ); }
+.nav a .selo { font-size: 11px; font-weight: 700; margin-left: 6px; padding: 2px 6px; border-radius: 999px; background: rgba(76,141,255,.25); color: #CFE0FF; vertical-align: 1px; }
+.topo .busca { margin-left: auto; width: min(340px, 100%); }
+.progresso { position: fixed; top: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--c-formado), var(--soft), var(--energ)); width: 0; z-index: 31; }
+
+/* ---------- busca ---------- */
+.busca { position: relative; }
+.busca input { width: 100%; border: 2px solid rgba(255,255,255,.12); background: var(--noite-2); border-radius: 999px; padding: 10px 16px 10px 42px; font-size: 16px; }
+.busca input::placeholder { color: var(--texto-claro-2); }
+.busca input:focus { outline: none; border-color: var(--energ); }
+.busca > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--texto-claro-2); pointer-events: none; }
+.busca.grande input { font-size: 20px; padding: 18px 22px 18px 56px; }
+.busca.grande > svg { left: 20px; width: 24px; height: 24px; }
+.clara .busca input { background: #fff; border-color: var(--giz-3); color: var(--texto-escuro); }
+.clara .busca input::placeholder { color: var(--texto-escuro-2); }
+.sugestoes { position: absolute; left: 0; right: 0; top: calc(100% + 8px); background: var(--giz); color: var(--texto-escuro); border-radius: 18px; padding: 8px; list-style: none; margin: 0; box-shadow: 0 24px 60px -20px rgba(0,0,0,.55); max-height: 60vh; overflow: auto; z-index: 40; }
+.sugestoes[hidden] { display: none; }
+.sugestoes .grupo { font: 700 12px/1 var(--corpo); text-transform: uppercase; letter-spacing: .08em; color: var(--texto-escuro-2); padding: 12px 12px 6px; }
+.sugestoes li[role="option"] { padding: 10px 12px; border-radius: 12px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.sugestoes li[role="option"] small { color: var(--texto-escuro-2); font-size: 14px; text-align: right; }
+.sugestoes li[aria-selected="true"], .sugestoes li[role="option"]:hover { background: var(--giz-2); }
+.sugestoes .nada { padding: 14px 12px; color: var(--texto-escuro-2); }
+
+/* ---------- cenas ---------- */
+.cena { min-height: 92svh; padding: clamp(64px, 10vh, 120px) 24px; display: grid; align-content: center; position: relative; overflow: hidden; }
+.cena.curta { min-height: auto; }
 .cena.clara { background: var(--giz); color: var(--texto-escuro); }
 .cena.media { background: var(--noite-2); }
 .miolo { width: 100%; max-width: 1120px; margin: 0 auto; }
-.marca-cena { font: 600 15px/1 var(--corpo); color: var(--texto-claro-2); display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
-.clara .marca-cena { color: var(--texto-escuro-2); }
-.marca-cena b { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--energ); color: var(--noite); font-family: var(--display); font-size: 15px; }
-.titulo { font-weight: 800; font-size: clamp(34px, 5.4vw, 64px); line-height: 1.04; letter-spacing: -.025em; max-width: 18ch; }
-.lead { font-size: clamp(19px, 1.9vw, 23px); color: var(--texto-claro-2); max-width: 46ch; margin-top: 18px; }
+.marca { font: 600 15px/1 var(--corpo); color: var(--texto-claro-2); display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.clara .marca { color: var(--texto-escuro-2); }
+.marca b { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--energ); color: var(--noite); font-family: var(--display); font-size: 15px; }
+.titulo { font-weight: 800; font-size: clamp(34px, 5.2vw, 62px); line-height: 1.04; letter-spacing: -.025em; max-width: 19ch; }
+.titulo span { color: var(--energ); }
+.clara .titulo span { color: #B07A00; }
+.lead { font-size: clamp(19px, 1.9vw, 23px); color: var(--texto-claro-2); max-width: 50ch; margin-top: 18px; }
 .clara .lead { color: var(--texto-escuro-2); }
-.frase-final { margin-top: 36px; font: 700 clamp(22px, 2.6vw, 30px)/1.25 var(--display); max-width: 34ch; letter-spacing: -.01em; }
-.frase-final em { font-style: normal; padding: 0 .15em; border-radius: 6px; }
-
-/* entrada das cenas */
+.nota { font-size: 15px; color: var(--texto-claro-2); margin-top: 16px; max-width: 72ch; }
+.clara .nota { color: var(--texto-escuro-2); }
+.frase { margin-top: 34px; font: 700 clamp(22px, 2.6vw, 30px)/1.25 var(--display); max-width: 36ch; letter-spacing: -.01em; }
+.frase em { font-style: normal; padding: 0 .15em; border-radius: 6px; background: rgba(255,193,69,.18); }
+.clara .frase em { background: rgba(255,193,69,.35); }
 .entra { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
 .visivel .entra { opacity: 1; transform: none; }
 .visivel .entra.d1 { transition-delay: .15s; } .visivel .entra.d2 { transition-delay: .35s; } .visivel .entra.d3 { transition-delay: .6s; }
+.duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
 
-/* ---------- abertura ---------- */
-.abertura { background: radial-gradient(120% 90% at 80% 10%, #2A3F70 0%, var(--noite) 60%); }
-.abertura .miolo { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 40px; align-items: center; }
-.abertura .titulo { font-size: clamp(40px, 6.4vw, 84px); max-width: 13ch; }
-.abertura .titulo span { color: var(--energ); }
-.selo-topo { display: inline-flex; gap: 10px; align-items: center; font-size: 15px; color: var(--texto-claro-2); margin-bottom: 26px; }
-.selo-topo i { width: 9px; height: 9px; border-radius: 50%; background: var(--elet); box-shadow: 0 0 0 5px rgba(43,196,169,.18); }
-.descer { margin-top: 40px; display: inline-flex; align-items: center; gap: 12px; background: var(--energ); color: var(--noite); font-weight: 700; padding: 15px 24px; border-radius: 999px; text-decoration: none; transition: transform .2s; }
+/* abertura */
+.hero { background: radial-gradient(120% 90% at 85% 0%, #2A3F70 0%, var(--noite) 60%); min-height: 96svh; }
+.hero .duas { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.hero .titulo { font-size: clamp(40px, 6.2vw, 80px); max-width: 14ch; }
+.hero .busca { margin-top: 32px; max-width: 620px; }
+.selo-topo { display: inline-flex; gap: 10px; align-items: center; font-size: 15px; color: var(--texto-claro-2); margin-bottom: 24px; }
+.selo-topo i { width: 9px; height: 9px; border-radius: 50%; background: var(--elet); box-shadow: 0 0 0 5px rgba(43,196,169,.18); flex: none; }
+.exemplos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+.exemplos span { font-size: 15px; color: var(--texto-claro-2); margin-right: 4px; }
+.exemplos a { text-decoration: none; font-size: 15px; font-weight: 600; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.07); }
+.exemplos a:hover { background: rgba(255,255,255,.14); }
+.clara .exemplos span { color: var(--texto-escuro-2); }
+.clara .exemplos a { background: var(--giz-2); }
+.descer { margin-top: 30px; display: inline-flex; align-items: center; gap: 12px; background: var(--energ); color: var(--noite); font-weight: 700; padding: 15px 24px; border-radius: 999px; text-decoration: none; transition: transform .2s; }
 .descer:hover { transform: translateY(-2px); }
 .descer svg { animation: quica 1.6s ease-in-out infinite; }
 @keyframes quica { 50% { transform: translateY(4px); } }
-.predio .traco { fill: none; stroke: var(--texto-claro); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: desenha 2.6s ease forwards .2s; }
-.predio .janela { fill: var(--energ); opacity: 0; animation: acende .4s ease forwards; }
-.predio .chao { stroke: var(--texto-claro-2); stroke-width: 2; }
+.festa svg { width: 100%; height: auto; overflow: visible; }
+.festa .traco { fill: none; stroke: var(--texto-claro); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: desenha 2.6s ease forwards .2s; }
+.festa .voa { transform-box: fill-box; transform-origin: center; animation: voa 3.6s ease-in-out infinite; }
+.festa .voa:nth-of-type(2n) { animation-duration: 4.2s; animation-delay: .6s; }
+.festa .voa:nth-of-type(3n) { animation-duration: 3.2s; animation-delay: 1.1s; }
+@keyframes voa { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-22px) rotate(10deg); } }
 @keyframes desenha { to { stroke-dashoffset: 0; } }
-@keyframes acende { to { opacity: .9; } }
 
-/* ---------- cadeiras ---------- */
-.cad { transform-box: fill-box; transform-origin: 50% 100%; }
-.caindo .cad { opacity: 0; animation: cai .55s cubic-bezier(.3,1.4,.5,1) forwards; }
-@keyframes cai { from { opacity: 0; transform: translateY(-26px) scale(.7); } to { opacity: 1; transform: none; } }
-
-/* cena 1: a sala explicativa */
-.sala-explica { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
-.quadro { background: var(--noite-2); border-radius: 22px; padding: 22px; box-shadow: 0 30px 60px -30px rgba(20,33,61,.5); }
-.quadro .lousa { background: #1E5A4C; color: #E9F5EF; border-radius: 10px; padding: 12px 16px; font: 600 16px/1.3 var(--display); border: 6px solid #8C6A43; margin-bottom: 18px; }
-.legenda-cads { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font-size: 15px; color: var(--texto-claro-2); }
-.legenda-cads span { display: inline-flex; align-items: center; gap: 8px; }
-.legenda-cads i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+/* ---------- a turma de 100 ---------- */
+.turma { width: 100%; max-width: 470px; height: auto; display: block; overflow: visible; }
+.turma .p use { fill: var(--c-calouro); transition: fill .45s ease, opacity .45s ease; }
+.turma .p { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .5s cubic-bezier(.3,1.5,.5,1); }
+/* a opacidade vive só na animação (fill both): quando o "pula" substitui a chegada, o ícone continua visível */
+.turma.caindo .p { animation: cai .5s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes cai { from { opacity: 0; transform: translateY(-30px) scale(.6); } to { opacity: 1; transform: none; } }
+.turma .p.formado use { fill: var(--c-formado); }
+.turma .p.matriculado use { fill: var(--c-matric); }
+.turma .p.troca use { fill: var(--c-troca); }
+.turma .p.evadido use { fill: var(--c-evasao); opacity: .85; }
+.turma .p.pula { animation: pula .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pula { 0%, 100% { transform: none; } 40% { transform: translateY(-9px) scale(1.15); } }
+.placar { display: grid; gap: 14px; margin-top: 26px; }
+.placar .item { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.placar .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.06); }
+.clara .placar .ic { background: #fff; }
+.placar .ic svg { width: 26px; height: 26px; }
+.placar .rot { font: 600 17px/1.25 var(--corpo); }
+.placar .rot small { display: block; font-weight: 500; font-size: 14px; color: var(--texto-claro-2); }
+.clara .placar .rot small { color: var(--texto-escuro-2); }
+.placar .num { font: 800 clamp(30px, 3.4vw, 42px)/1 var(--display); letter-spacing: -.02em; min-width: 2.2ch; text-align: right; }
 .passos { display: grid; gap: 22px; margin-top: 30px; }
-.passo { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
-.passo .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--giz-2); }
-.passo p { font-size: 18px; } .passo strong { display: block; font-family: var(--display); font-size: 20px; margin-bottom: 2px; }
+.passo { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: start; }
+.passo .ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: #fff; box-shadow: 0 1px 0 var(--giz-3); }
+.passo strong { display: block; font-family: var(--display); font-size: 20px; margin-bottom: 2px; }
+.passo p { font-size: 18px; color: var(--texto-escuro-2); }
 
-/* cenas 2 e 3: as cinco salas */
-.salas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin-top: 44px; align-items: end; }
-.sala { background: var(--noite-2); border-radius: 18px; padding: 16px 14px 14px; display: grid; gap: 10px; position: relative; border: 1px solid rgba(255,255,255,.06); }
-.cena.media .sala { background: var(--noite-3); }
-.sala .nome { font: 700 18px/1.1 var(--display); display: flex; align-items: center; gap: 8px; }
-.sala .nome i { width: 10px; height: 10px; border-radius: 50%; }
-.sala .num { font: 800 clamp(30px, 3.4vw, 44px)/1 var(--display); letter-spacing: -.02em; }
-.sala .num small { font: 500 14px/1 var(--corpo); color: var(--texto-claro-2); margin-left: 4px; letter-spacing: 0; }
-.sala svg { width: 100%; height: auto; }
-.sala .selo { position: absolute; top: -14px; right: 12px; font: 800 15px/1 var(--display); padding: 8px 11px; border-radius: 999px; color: var(--noite); transform: scale(0) rotate(-8deg); transition: transform .5s cubic-bezier(.3,1.6,.5,1) 1.6s; }
-.visivel .sala .selo { transform: scale(1) rotate(-4deg); }
-.escala-nota { margin-top: 18px; font-size: 15px; color: var(--texto-claro-2); display: flex; align-items: center; gap: 8px; }
+/* chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+.chip { border: 2px solid transparent; background: rgba(255,255,255,.07); border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 15px; transition: background .2s, transform .15s; }
+.chip:hover { transform: translateY(-1px); background: rgba(255,255,255,.13); }
+.chip[aria-pressed="true"] { background: var(--energ); color: var(--noite); }
+.clara .chip { background: var(--giz-2); color: var(--texto-escuro); }
+.clara .chip[aria-pressed="true"] { background: var(--texto-escuro); color: var(--giz); }
 
-/* cena 4: linha do tempo */
-.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
-.chip { border: 2px solid transparent; background: var(--giz-2); color: var(--texto-escuro); border-radius: 999px; padding: 9px 16px 9px 12px; font-weight: 600; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; transition: transform .15s, background .2s; }
-.chip i { width: 12px; height: 12px; border-radius: 50%; }
-.chip:hover { transform: translateY(-1px); }
-.chip[aria-pressed="true"] { background: var(--texto-escuro); color: var(--giz); }
-.linha-tempo { margin-top: 26px; position: relative; }
-.linha-tempo .valor-ponto { font: 800 22px/1 var(--display); }
-.trilha { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.resumo-tempo { margin-top: 18px; font-size: 19px; color: var(--texto-escuro-2); max-width: 60ch; min-height: 3.2em; }
-.resumo-tempo b { color: var(--texto-escuro); }
+/* tempo até o diploma */
+.tempo svg { width: 100%; height: auto; display: block; overflow: visible; margin-top: 26px; }
+.tempo .col { transition: fill .25s ease, height .8s cubic-bezier(.2,.8,.2,1), y .8s cubic-bezier(.2,.8,.2,1); }
+.tempo .eixo text { font: 600 14px var(--corpo); fill: var(--texto-escuro-2); }
+.tempo .canudo { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.controle { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 18px; max-width: 720px; }
+.controle input[type="range"] { width: 100%; accent-color: var(--c-formado); height: 28px; }
+.controle .leitura { font: 700 clamp(20px, 2.2vw, 26px)/1.3 var(--display); }
+.controle .leitura b { color: var(--c-formado); }
 
-/* cena 5: de onde vêm */
-.origem { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; margin-top: 40px; }
-.predios svg { width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto; }
-.fileiras { display: grid; gap: 18px; }
-.fileira { display: grid; grid-template-columns: 116px minmax(0, 1fr) 64px; align-items: center; gap: 14px; }
-.fileira .rot { font: 700 17px/1.1 var(--display); }
-.fileira .barra { display: flex; height: 30px; border-radius: 9px; overflow: hidden; background: var(--noite-3); }
-.fileira .barra span { height: 100%; width: 0; transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
-.fileira .fora { font: 700 17px/1.1 var(--display); text-align: right; }
-.fileira .fora small { display: block; font: 500 12px/1.2 var(--corpo); color: var(--texto-claro-2); }
-.legenda-origem { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; font-size: 15px; color: var(--texto-claro-2); }
-.legenda-origem span { display: inline-flex; align-items: center; gap: 8px; }
-.legenda-origem i { width: 14px; height: 14px; border-radius: 4px; }
+/* linha do tempo das coortes */
+.grafico { margin-top: 26px; position: relative; }
+.grafico svg { width: 100%; height: auto; display: block; overflow: visible; }
+.grafico .eixo text { font: 500 13px var(--corpo); fill: var(--texto-claro-2); }
+.clara .grafico .eixo text { fill: var(--texto-escuro-2); }
+.grafico .grade line { stroke: var(--grade); stroke-width: 1; }
+.grafico .serie { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: desenha 1.8s ease forwards; }
+.grafico .ponto { stroke: var(--noite); stroke-width: 2; }
+.clara .grafico .ponto { stroke: var(--giz); }
+.grafico .andamento { fill: rgba(191,142,34,.10); }
+.grafico .andamento-rot { font: 600 13px var(--corpo); fill: var(--texto-claro-2); }
+.clara .grafico .andamento-rot { fill: var(--texto-escuro-2); }
+.grafico .mira { stroke: currentColor; stroke-width: 1; opacity: 0; }
+.grafico .rot-fim { font: 700 14px var(--corpo); }
 
-/* cena 6: as que ficaram de fora */
-.cobertura { display: grid; gap: 20px; margin-top: 40px; }
-.cob { display: grid; grid-template-columns: 140px minmax(0, 1fr) 150px; gap: 16px; align-items: center; }
-.cob .rot { font: 700 18px/1.1 var(--display); }
-.cob .cartas { display: flex; flex-wrap: wrap; gap: 4px; }
-.cob .carta { width: 14px; height: 18px; border-radius: 3px; background: var(--livre-claro); transition: background .5s; }
-.cob .carta.acesa { background: var(--cor); }
-.cob .txt { font-size: 16px; color: var(--texto-escuro-2); }
-.cob .txt b { font: 800 22px/1 var(--display); color: var(--texto-escuro); display: block; }
+/* cotas em capelos */
+.capelos { display: grid; gap: 18px; margin-top: 30px; }
+.capelos .linha { display: grid; grid-template-columns: minmax(150px, 260px) minmax(0, 1fr) 72px; gap: 16px; align-items: center; }
+.capelos .rot { font: 700 18px/1.2 var(--display); }
+.capelos .rot small { display: block; font: 500 14px/1.3 var(--corpo); color: var(--texto-escuro-2); }
+.capelos svg { width: 100%; max-width: 520px; height: auto; display: block; }
+.capelos .val { font: 800 26px/1 var(--display); text-align: right; }
+.cena:not(.clara) .capelos .rot small { color: var(--texto-claro-2); }
+.capelos .linha.destaque .rot { color: var(--energ); }
+.clara .capelos .linha.destaque .rot { color: #8A5F00; }
+.seletor { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 18px; align-items: center; font-size: 15px; }
+.seletor select { background: var(--noite-2); color: var(--texto-claro); border: 2px solid rgba(255,255,255,.14); border-radius: 12px; padding: 8px 12px; font-size: 15px; }
+.clara .seletor select { background: #fff; color: var(--texto-escuro); border-color: var(--giz-3); }
 
-/* cena 7: explore */
-.cards-curso { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 30px; }
-.card-curso { border: 2px solid rgba(255,255,255,.08); background: var(--noite-2); border-radius: 18px; padding: 16px; text-align: left; display: grid; gap: 10px; transition: transform .2s, border-color .2s, background .2s; }
-.card-curso:hover { transform: translateY(-3px); }
-.card-curso[aria-pressed="true"] { border-color: var(--cor); background: var(--noite-3); }
-.card-curso .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in oklab, var(--cor) 22%, transparent); color: var(--cor); }
-.card-curso strong { font: 700 18px/1.15 var(--display); }
-.card-curso small { color: var(--texto-claro-2); font-size: 14px; }
-.painel-curso { margin-top: 26px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
-.bloco { background: var(--noite-2); border-radius: 22px; padding: 26px; min-width: 0; }
-.bloco h3 { font-size: 22px; margin-bottom: 6px; }
-.bloco .sub { color: var(--texto-claro-2); font-size: 16px; margin-bottom: 16px; }
-.historia { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.historia .fato { background: var(--noite-2); border-radius: 22px; padding: 24px; }
-.historia .fato b { display: block; font: 800 clamp(32px, 3.6vw, 46px)/1 var(--display); color: var(--cor); margin-bottom: 8px; letter-spacing: -.02em; }
-.historia .fato p { color: var(--texto-claro-2); font-size: 17px; }
-.mov { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.mov li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.03); }
-.mov li .seta { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; }
-.mov li .seta.sobe { background: rgba(43,196,169,.16); color: var(--ganho); }
-.mov li .seta.desce { background: rgba(255,122,89,.16); color: var(--perda); }
-.mov li .nm { overflow-wrap: anywhere; font-size: 16px; }
-.mov li .q { font: 700 16px/1 var(--display); white-space: nowrap; }
-.atencao { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.atencao li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255,193,69,.07); border-left: 4px solid var(--energ); font-size: 16px; }
-.atencao li .q { font: 700 16px/1.2 var(--display); white-space: nowrap; }
-.atencao li small { display: block; color: var(--texto-claro-2); font-size: 14px; }
-.vazio { color: var(--texto-claro-2); font-size: 16px; }
+/* ranking */
+.ranking { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 10px; counter-reset: pos; }
+.ranking li { display: grid; grid-template-columns: 34px minmax(0, 1.2fr) minmax(0, 1fr) 64px; gap: 14px; align-items: center; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,.04); cursor: pointer; transition: background .2s, transform .2s; counter-increment: pos; }
+.ranking li:hover { background: rgba(255,255,255,.09); transform: translateX(4px); }
+.ranking li::before { content: counter(pos); font: 800 18px/1 var(--display); color: var(--texto-claro-2); text-align: center; }
+.ranking .nm { font-weight: 600; overflow-wrap: anywhere; }
+.ranking .nm small { display: block; font-weight: 500; font-size: 13px; color: var(--texto-claro-2); }
+.ranking .tr { height: 14px; background: rgba(255,255,255,.07); border-radius: 7px; overflow: hidden; }
+.ranking .tr span { display: block; height: 100%; border-radius: 7px; width: 0; transition: width 1s cubic-bezier(.2,.8,.2,1); }
+.ranking .v { font: 800 20px/1 var(--display); text-align: right; }
 
-/* rodapé */
-.rodape { background: var(--giz); color: var(--texto-escuro); padding: 70px 24px 60px; }
-.rodape .miolo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; }
-.rodape h3 { font-size: 20px; margin-bottom: 8px; }
-.rodape p { color: var(--texto-escuro-2); font-size: 16px; }
-.rodape a { color: var(--texto-escuro); font-weight: 600; }
-.rodape .definicoes { grid-column: 1 / -1; }
-.rodape dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 28px; }
-.rodape dt { font: 700 16px/1.3 var(--display); }
-.rodape dd { margin: 2px 0 0; color: var(--texto-escuro-2); font-size: 15px; }
-.rodape dd small { display: block; margin-top: 4px; font-size: 13px; }
-.creditos { max-width: 1120px; margin: 40px auto 0; padding-top: 22px; border-top: 1px solid var(--giz-2); font-size: 14px; color: var(--texto-escuro-2); }
+/* números, pilhas, cartões (páginas de curso e grupo) */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 34px; }
+.tile { background: var(--noite-2); border-radius: 20px; padding: 20px; min-width: 0; }
+.clara .tile { background: #fff; box-shadow: 0 1px 0 var(--giz-3); }
+.media .tile { background: var(--noite-3); }
+.tile .rot { font-size: 15px; font-weight: 600; color: var(--texto-claro-2); display: flex; align-items: center; gap: 8px; }
+.clara .tile .rot { color: var(--texto-escuro-2); }
+.tile .rot svg { width: 18px; height: 18px; flex: none; }
+.tile .num { font: 800 clamp(34px, 3.8vw, 48px)/1.05 var(--display); letter-spacing: -.02em; margin-top: 8px; }
+.tile .num small { font: 600 17px/1 var(--corpo); margin-left: 4px; letter-spacing: 0; }
+.tile .comp { font-size: 14px; color: var(--texto-claro-2); margin-top: 6px; }
+.clara .tile .comp { color: var(--texto-escuro-2); }
+.pilhas { display: grid; gap: 14px; margin-top: 28px; }
+.pilha { display: grid; grid-template-columns: minmax(110px, 220px) minmax(0, 1fr) 80px; gap: 14px; align-items: center; }
+.pilha .rot { font: 700 17px/1.15 var(--display); overflow-wrap: anywhere; }
+.pilha .rot small { display: block; font: 500 13px/1.3 var(--corpo); color: var(--texto-claro-2); }
+.clara .pilha .rot small { color: var(--texto-escuro-2); }
+.pilha .n { font-size: 14px; color: var(--texto-claro-2); text-align: right; }
+.clara .pilha .n { color: var(--texto-escuro-2); }
+.barra { display: flex; gap: 2px; height: 24px; }
+.barra span { height: 100%; min-width: 2px; position: relative; transition: filter .15s; }
+.barra span:first-child { border-radius: 6px 0 0 6px; }
+.barra span:last-child { border-radius: 0 6px 6px 0; }
+.barra span:only-child { border-radius: 6px; }
+.barra span:hover { filter: brightness(1.15); }
+.barra span b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 13px/1 var(--corpo); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); pointer-events: none; }
+.legenda { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 18px; font-size: 15px; color: var(--texto-claro-2); }
+.clara .legenda { color: var(--texto-escuro-2); }
+.legenda span { display: inline-flex; align-items: center; gap: 8px; }
+.legenda svg { width: 18px; height: 18px; }
+.abas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+.aba { border: 2px solid transparent; background: var(--giz-2); color: var(--texto-escuro); border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 15px; }
+.cena:not(.clara) .aba { background: var(--noite-3); color: var(--texto-claro); }
+.aba[aria-selected="true"] { background: var(--texto-escuro); color: var(--giz); }
+.cena:not(.clara) .aba[aria-selected="true"] { background: var(--energ); color: var(--noite); }
+.cartoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+.cartao { display: grid; gap: 12px; text-decoration: none; background: var(--noite-3); border: 2px solid rgba(255,255,255,.06); border-radius: 22px; padding: 22px; transition: transform .2s, border-color .2s; min-width: 0; }
+.cartao:hover { transform: translateY(-4px); border-color: rgba(255,193,69,.6); }
+.cartao strong { font: 700 22px/1.15 var(--display); }
+.cartao .mini { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; color: var(--texto-claro-2); flex-wrap: wrap; }
+.cartao .mini b { color: var(--texto-claro); font-family: var(--display); font-size: 20px; }
+.cartao svg.predio { width: 100%; height: 70px; }
+.destaque-fcte { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 30px; align-items: center; background: linear-gradient(135deg, var(--noite-3), var(--noite-2)); color: var(--texto-claro); border-radius: 28px; padding: clamp(24px, 4vw, 44px); text-decoration: none; border: 2px solid rgba(255,193,69,.25); transition: border-color .2s, transform .2s; margin-top: 44px; }
+.destaque-fcte:hover { border-color: var(--energ); transform: translateY(-2px); }
+.destaque-fcte h3 { font-size: clamp(24px, 3vw, 34px); line-height: 1.1; }
+.destaque-fcte p { color: var(--texto-claro-2); margin-top: 12px; }
+.destaque-fcte .ir { display: inline-flex; margin-top: 20px; background: var(--energ); color: var(--noite); font-weight: 700; padding: 12px 20px; border-radius: 999px; }
+.destaque-fcte svg { width: 100%; max-width: 260px; justify-self: center; }
+.migalhas { font-size: 15px; color: var(--texto-claro-2); display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.migalhas a { color: var(--texto-claro-2); text-decoration: none; }
+.migalhas a:hover { color: var(--texto-claro); text-decoration: underline; }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.etiquetas a, .etiquetas span { font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.08); text-decoration: none; }
+.etiquetas a:hover { background: rgba(255,255,255,.16); }
+.aviso { margin-top: 22px; padding: 14px 18px; border-radius: 14px; background: rgba(255,193,69,.10); border-left: 4px solid var(--energ); font-size: 16px; max-width: 80ch; }
+.tabela-wrap { overflow-x: auto; margin-top: 22px; border-radius: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 640px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--grade); vertical-align: middle; }
+th { font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--texto-escuro-2); white-space: nowrap; }
+.cena:not(.clara) th { color: var(--texto-claro-2); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+th button { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; display: inline-flex; gap: 4px; align-items: center; }
+th[aria-sort="ascending"] button::after { content: "▲"; font-size: 10px; }
+th[aria-sort="descending"] button::after { content: "▼"; font-size: 10px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: rgba(76,141,255,.07); }
+td .barra { height: 14px; min-width: 140px; }
+td a { font-weight: 600; text-decoration: none; }
+td a:hover { text-decoration: underline; }
+td small { display: block; color: var(--texto-escuro-2); font-size: 13px; }
+.cena:not(.clara) td small { color: var(--texto-claro-2); }
+.filtros { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; align-items: end; }
+.filtros select, .filtros input { background: #fff; border: 2px solid var(--giz-3); color: var(--texto-escuro); border-radius: 12px; padding: 9px 12px; font-size: 16px; }
+.filtros input { min-width: min(320px, 100%); }
+.filtros label { font-size: 14px; font-weight: 600; color: var(--texto-escuro-2); display: grid; gap: 4px; }
+details.dados { margin-top: 18px; font-size: 15px; }
+details.dados summary { cursor: pointer; font-weight: 600; color: var(--texto-claro-2); }
+.clara details.dados summary { color: var(--texto-escuro-2); }
+.colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 30px; }
+.colunas h3 { font-size: 21px; margin-bottom: 8px; }
+.colunas li { color: var(--texto-escuro-2); font-size: 16px; }
+.colunas ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+dl.defs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px 28px; margin: 24px 0 0; }
+dl.defs dt { font: 700 17px/1.3 var(--display); display: flex; align-items: center; gap: 8px; }
+dl.defs dt svg { width: 20px; height: 20px; }
+dl.defs dd { margin: 4px 0 0; color: var(--texto-escuro-2); font-size: 15px; }
+.vazio { color: var(--texto-escuro-2); font-size: 16px; margin-top: 18px; }
+.cena:not(.clara) .vazio { color: var(--texto-claro-2); }
 
-/* dica flutuante */
-.dica { position: fixed; z-index: 10; pointer-events: none; background: var(--giz); color: var(--texto-escuro); padding: 8px 12px; border-radius: 10px; font-size: 15px; font-weight: 600; box-shadow: 0 12px 30px -10px rgba(0,0,0,.45); opacity: 0; transition: opacity .12s; max-width: 260px; }
+.rodape { background: var(--giz); color: var(--texto-escuro); padding: 56px 24px 48px; border-top: 1px solid var(--giz-3); }
+.rodape .miolo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.rodape h3 { font-size: 18px; margin-bottom: 6px; }
+.rodape p { color: var(--texto-escuro-2); font-size: 15px; }
+.rodape a { font-weight: 600; }
+.dica { position: fixed; z-index: 50; pointer-events: none; background: var(--giz); color: var(--texto-escuro); padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; box-shadow: 0 12px 30px -10px rgba(0,0,0,.45); opacity: 0; transition: opacity .12s; max-width: 280px; line-height: 1.4; }
 .dica.on { opacity: 1; }
+.carregando, .erro { padding: 140px 24px; text-align: center; font-size: 20px; color: var(--texto-claro-2); }
 
-/* progresso */
-.progresso { position: fixed; top: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--soft), var(--elet), var(--energ)); width: 0; z-index: 20; }
-
-.erro { padding: 120px 24px; text-align: center; font-size: 20px; }
-
-@media (max-width: 900px) {
-  .abertura .miolo, .sala-explica, .origem, .painel-curso { grid-template-columns: minmax(0, 1fr); }
-  .salas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cards-curso { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .historia { grid-template-columns: minmax(0, 1fr); }
-  .rodape .miolo { grid-template-columns: minmax(0, 1fr); }
-  .cob { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@media (max-width: 960px) {
+  .topo .barra-topo { flex-wrap: wrap; gap: 10px 16px; }
+  .topo .busca { order: 3; width: 100%; margin-left: 0; }
+  .duas, .hero .duas, .destaque-fcte, .colunas, .rodape .miolo { grid-template-columns: minmax(0, 1fr); }
+  .tiles, .cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .festa, .destaque-fcte svg { display: none; }
+  .cena { min-height: auto; }
 }
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   body { font-size: 17px; }
-  .cena { padding: 56px 16px; }
-  .salas { gap: 12px; }
-  .fileira { grid-template-columns: 104px minmax(0, 1fr) 50px; gap: 8px; }
-  .fileira .rot { font-size: 15px; }
-  .card-curso { padding: 12px; }
-  .bloco, .historia .fato { padding: 20px; }
+  .cena { padding: 52px 16px; }
+  .topo .barra-topo { padding: 10px 16px; }
+  .nav a { padding: 6px 9px; font-size: 14px; }
+  .tiles { gap: 10px; } .tile { padding: 14px; }
+  .cartoes { grid-template-columns: minmax(0, 1fr); }
+  .pilha, .capelos .linha { grid-template-columns: minmax(0, 1fr) 64px; }
+  .pilha .rot, .capelos .rot { grid-column: 1 / -1; }
+  .ranking li { grid-template-columns: 28px minmax(0, 1fr) 56px; }
+  .ranking .tr { grid-column: 2 / -1; grid-row: 2; }
+  .busca.grande input { font-size: 17px; padding: 15px 16px 15px 48px; }
 }
-/* modo estático (?modo=estatico): tudo no estado final, para revisar ou imprimir */
-.estatico .cena { min-height: auto; padding-top: 72px; padding-bottom: 72px; }
+.estatico .cena { min-height: auto; }
 .estatico .entra { opacity: 1; transform: none; transition: none; }
 .estatico *, .estatico *::before, .estatico *::after { animation-duration: .001s !important; animation-delay: 0s !important; transition-duration: .001s !important; transition-delay: 0s !important; }
-@media print { .cena { min-height: auto; break-inside: avoid; } .progresso, .descer { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-delay: 0s !important; transition-duration: .001s !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
 }
@@ -225,558 +331,979 @@ button { font: inherit; color: inherit; cursor: pointer; }
 </head>
 <body>
 <div class="progresso" id="progresso" aria-hidden="true"></div>
-<div class="dica" id="dica" role="status"></div>
-
-<!-- ilustrações reutilizáveis -->
+<!-- ícones próprios -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="cadeira" viewBox="0 0 24 28">
-      <rect x="5" y="2" width="14" height="11" rx="3"/>
-      <rect x="3" y="13" width="18" height="5" rx="2"/>
-      <rect x="5" y="18" width="2.6" height="9" rx="1.2"/>
-      <rect x="16.4" y="18" width="2.6" height="9" rx="1.2"/>
-    </symbol>
-    <symbol id="i-chip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 8h8v8H8zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
-    <symbol id="i-aviao" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M21 15 13 10V4.5a1.5 1.5 0 0 0-3 0V10l-8 5v2l8-2.5V19l-2.5 2h7.5L13 19v-4.5l8 2.5z"/></symbol>
-    <symbol id="i-carro" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 16v-3l2-5h14l2 5v3zM6 16v2M18 16v2M7 13h.01M17 13h.01"/></symbol>
-    <symbol id="i-raio" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
-    <symbol id="i-codigo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></symbol>
+    <symbol id="i-aluno" viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="4.2"/><path d="M3.5 22.5c0-4.9 3.8-8.6 8.5-8.6s8.5 3.7 8.5 8.6z"/></symbol>
+    <symbol id="i-capelo" viewBox="0 0 24 24"><path d="M12 2.5 0.8 8 12 13.5l8.4-4.1v5.4h1.8V8z"/><path d="M5 11.6v4.6c0 1.8 3.1 3.6 7 3.6s7-1.8 7-3.6v-4.6l-7 3.4z"/><circle cx="21.3" cy="17.2" r="1.4"/></symbol>
+    <symbol id="i-livro" viewBox="0 0 24 24"><path d="M2.5 4.5h7a2.6 2.6 0 0 1 2.5 2.6V21a2.3 2.3 0 0 0-2.3-2.2H2.5z"/><path d="M21.5 4.5h-7A2.6 2.6 0 0 0 12 7.1V21a2.3 2.3 0 0 1 2.3-2.2h7.2z"/></symbol>
+    <symbol id="i-troca" viewBox="0 0 24 24"><path d="M4 7.5h11.5V4l5 5-5 5v-3.5H4z"/><path d="M20 16.5H8.5V20l-5-5 5-5v3.5H20z" opacity=".75"/></symbol>
+    <symbol id="i-porta" viewBox="0 0 24 24"><path d="M3 2.5h10.5v19H3z" opacity=".55"/><path d="M13.5 12h5.5V8.5l4.5 4.5-4.5 4.5V14h-5.5z"/><circle cx="10.6" cy="12" r="1.1" fill="#fff"/></symbol>
+    <symbol id="i-canudo" viewBox="0 0 48 24"><rect x="2" y="7" width="40" height="10" rx="5"/><ellipse cx="42" cy="12" rx="3.2" ry="5" opacity=".7"/><path d="M20 6h5v12h-5z" fill="#E8603C"/><path d="M21 17l-2.5 6 3.5-2 1 3 1-7z" fill="#E8603C"/></symbol>
   </defs>
 </svg>
 
-<main id="historia">
-
-  <!-- 0 · abertura -->
-  <section class="cena abertura" id="cap-0">
-    <div class="miolo">
-      <div>
-        <p class="selo-topo entra"><i></i><span id="atualizado">Dados públicos da UnB, de 2022 a 2026</span></p>
-        <h1 class="titulo entra d1">Quantos lugares a UnB guarda para cada <span>engenharia do Gama?</span></h1>
-        <p class="lead entra d2">Toda turma pode guardar lugares para alunos de cursos específicos. Acompanhamos isso por quatro anos, nos cinco cursos de engenharia da FCTE. Esta é a história, em seis cenas.</p>
-        <a class="descer entra d3" href="#cap-1">Começar a história
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M6 13l6 6 6-6"/></svg>
-        </a>
-      </div>
-      <svg class="predio" viewBox="0 0 520 420" role="img" aria-label="Ilustração do prédio da faculdade, com cadeiras na frente">
-        <path class="traco" d="M40 360 V170 L150 110 L260 170 V360 M260 210 H480 V360 M300 210 V150 H440 V210 M40 360 H480 M110 360 v-60 h80 v60"/>
-        <g id="janelas"></g>
-        <line class="chao" x1="10" y1="360" x2="510" y2="360"/>
-        <g id="cads-abertura"></g>
-      </svg>
+<header class="topo">
+  <div class="barra-topo">
+    <a class="logo" href="#/" aria-label="Trajetórias UnB, início">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-capelo" fill="currentColor"/></svg>
+      Trajetórias UnB
+    </a>
+    <nav class="nav" aria-label="Seções">
+      <a href="#/" data-rota="inicio">Início</a>
+      <a href="#/explorar" data-rota="explorar">Todos os cursos</a>
+      <a href="fcte.html">FCTE · Reservas<span class="selo">história</span></a>
+      <a href="#/sobre" data-rota="sobre">Sobre os dados</a>
+    </nav>
+    <div class="busca" data-busca>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="m21 21-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"/></svg>
+      <input type="search" placeholder="Buscar curso, departamento ou campus" aria-label="Buscar curso, departamento ou campus" autocomplete="off">
     </div>
-  </section>
-
-  <!-- 1 · o que é -->
-  <section class="cena clara" id="cap-1">
-    <div class="miolo sala-explica">
-      <div>
-        <p class="marca-cena entra"><b>1</b>Antes de tudo</p>
-        <h2 class="titulo entra d1">O que é um lugar guardado?</h2>
-        <div class="passos">
-          <div class="passo entra d2"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 28" fill="#14213D"><use href="#cadeira"/></svg></span>
-            <p><strong>Uma turma tem cadeiras</strong>Cálculo 1 das 8h, por exemplo, pode ter 60 lugares.</p></div>
-          <div class="passo entra d2"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 28" fill="#4C8DFF"><use href="#cadeira"/></svg></span>
-            <p><strong>Parte delas é guardada</strong>A universidade separa alguns lugares para alunos de um curso, como Software ou Energia. O sistema acadêmico da UnB publica esse número.</p></div>
-          <div class="passo entra d3"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="#14213D" stroke-width="2.4" stroke-linecap="round" d="M5 12h14"/></svg></span>
-            <p><strong>Guardado não é ocupado</strong>O número diz quantos lugares ficaram reservados, não quantos alunos se sentaram neles.</p></div>
-        </div>
-      </div>
-      <div class="quadro entra d1" role="img" aria-label="Exemplo de turma com 60 lugares: 18 guardados para Software, 12 para Energia e 30 livres">
-        <div class="lousa">Exemplo: Cálculo 1 · turma das 8h · 60 lugares</div>
-        <svg id="sala-exemplo" viewBox="0 0 400 236" aria-hidden="true"></svg>
-        <div class="legenda-cads">
-          <span><i style="background: var(--soft)"></i>Guardados para Software</span>
-          <span><i style="background: var(--energ)"></i>Guardados para Energia</span>
-          <span><i style="background: var(--livre)"></i>Livres para qualquer curso</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2 · 2022 -->
-  <section class="cena" id="cap-2">
-    <div class="miolo">
-      <p class="marca-cena entra"><b>2</b>Ponto de partida</p>
-      <h2 class="titulo entra d1">No começo de 2022, era assim</h2>
-      <p class="lead entra d2">Lugares guardados para cada curso nas matérias obrigatórias, no 1º semestre de 2022.</p>
-      <div class="salas" id="salas-2022"></div>
-      <p class="escala-nota entra d3"><svg width="16" height="18" viewBox="0 0 24 28" fill="#B9C3D9" aria-hidden="true"><use href="#cadeira"/></svg>Cada cadeira representa 20 lugares.</p>
-      <p class="frase-final entra d3" id="frase-2022"></p>
-    </div>
-  </section>
-
-  <!-- 3 · 2026 -->
-  <section class="cena media" id="cap-3">
-    <div class="miolo">
-      <p class="marca-cena entra"><b>3</b>Quatro anos depois</p>
-      <h2 class="titulo entra d1">Em 2026, uma sala lotou e as outras esvaziaram</h2>
-      <p class="lead entra d2">Os mesmos cursos, no 1º semestre de 2026. Mesma escala: cada cadeira vale 20 lugares.</p>
-      <div class="salas" id="salas-2026"></div>
-      <p class="frase-final entra d3" id="frase-2026"></p>
-    </div>
-  </section>
-
-  <!-- 4 · semestre a semestre -->
-  <section class="cena clara" id="cap-4">
-    <div class="miolo">
-      <p class="marca-cena entra"><b>4</b>Semestre a semestre</p>
-      <h2 class="titulo entra d1">Como chegamos até aqui</h2>
-      <p class="lead entra d2">Escolha um curso e acompanhe o caminho, do 1º semestre de 2022 ao 1º de 2026.</p>
-      <div class="chips entra d2" id="chips-tempo" role="group" aria-label="Escolher curso"></div>
-      <div class="linha-tempo entra d3" id="linha-tempo"></div>
-      <p class="resumo-tempo" id="resumo-tempo" aria-live="polite"></p>
-    </div>
-  </section>
-
-  <!-- 5 · de onde vêm -->
-  <section class="cena" id="cap-5">
-    <div class="miolo">
-      <p class="marca-cena entra"><b>5</b>Quem guarda os lugares</p>
-      <h2 class="titulo entra d1">Nem todo lugar vem da própria faculdade</h2>
-      <p class="lead entra d2">Matérias como Cálculo e Física são dadas por outros departamentos da UnB. Veja de onde vêm os lugares de cada curso, somando os quatro anos.</p>
-      <div class="origem">
-        <div class="predios entra d1">
-          <svg viewBox="0 0 420 260" role="img" aria-label="Três prédios: FCTE, Matemática e Física, que guardam lugares para os cursos">
-            <g fill="none" stroke-width="3" stroke-linejoin="round">
-              <path d="M20 230 V110 L80 80 L140 110 V230 Z" stroke="#4C8DFF" fill="rgba(76,141,255,.12)"/>
-              <path d="M160 230 V130 H260 V230 Z" stroke="#FF7A59" fill="rgba(255,122,89,.12)"/>
-              <path d="M280 230 V150 H400 V230 Z" stroke="#FFC145" fill="rgba(255,193,69,.12)"/>
-            </g>
-            <g font-family="Figtree, sans-serif" font-weight="700" font-size="17" text-anchor="middle">
-              <text x="80" y="254" fill="#F4F6FB">FCTE</text>
-              <text x="210" y="254" fill="#F4F6FB">Matemática</text>
-              <text x="340" y="254" fill="#F4F6FB">Física</text>
-              <text x="80" y="180" fill="#4C8DFF" font-size="30">⚙</text>
-              <text x="210" y="192" fill="#FF7A59" font-size="32">∑</text>
-              <text x="340" y="202" fill="#FFC145" font-size="30">⚛</text>
-            </g>
-            <g id="cads-voando"></g>
-          </svg>
-        </div>
-        <div>
-          <div class="fileiras" id="fileiras"></div>
-          <div class="legenda-origem">
-            <span><i style="background: var(--fcte)"></i>Da própria FCTE</span>
-            <span><i style="background: var(--mat)"></i>Da Matemática</span>
-            <span><i style="background: var(--fis)"></i>Da Física e outros</span>
-          </div>
-        </div>
-      </div>
-      <p class="frase-final entra d3" id="frase-origem"></p>
-    </div>
-  </section>
-
-  <!-- 6 · ficaram de fora -->
-  <section class="cena clara" id="cap-6">
-    <div class="miolo">
-      <p class="marca-cena entra"><b>6</b>O que ficou de fora</p>
-      <h2 class="titulo entra d1">Muitas matérias obrigatórias nunca guardaram um lugar</h2>
-      <p class="lead entra d2">Cada retângulo é uma matéria obrigatória do curso. Os coloridos guardaram lugar pelo menos uma vez entre 2022 e 2026; os cinzas, nunca.</p>
-      <div class="cobertura" id="cobertura"></div>
-      <p class="frase-final entra d3" id="frase-cobertura"></p>
-    </div>
-  </section>
-
-  <!-- 7 · explore -->
-  <section class="cena" id="cap-7">
-    <div class="miolo">
-      <p class="marca-cena entra"><b>7</b>Agora é com você</p>
-      <h2 class="titulo entra d1">Explore o seu curso</h2>
-      <div class="cards-curso entra d2" id="cards-curso" role="group" aria-label="Escolher curso"></div>
-      <div class="painel-curso" id="painel-curso" aria-live="polite"></div>
-    </div>
-  </section>
-</main>
-
-<footer class="rodape" id="cap-8">
-  <div class="miolo">
-    <div><h3>De onde vêm os números</h3><p>Das páginas públicas de turmas do sistema acadêmico da UnB (SIGAA), consultadas em 28 de setembro de 2026, para os cinco cursos de engenharia do Campus Gama e nove semestres já encerrados.</p></div>
-    <div><h3>O que eles não dizem</h3><p>Lugar guardado não é aluno matriculado, nem o total de vagas da turma. A partir do 2º semestre de 2023 a forma de registrar reservas grandes parece ter mudado; compare esse período com cuidado.</p></div>
-    <div class="definicoes"><h3>Como cada número é calculado</h3><dl id="definicoes"></dl></div>
-    <div><h3>Atualização</h3><p id="rodape-atualizacao">Carregando…</p><p style="margin-top:10px"><a href="https://trajetorias-academicas-bd2-2026-2.github.io/documentation/">Como o projeto foi feito</a> · <a href="https://trajetorias-academicas-bd2-2026-2.github.io/Trajetorias-academicas/catalogo/">Catálogo de dados</a></p></div>
   </div>
-  <p class="creditos">Observatório de lugares guardados · Squad G2 · Sistemas de Banco de Dados 2 · FCTE/UnB · 2026</p>
+</header>
+
+<main id="app"><p class="carregando">Chamando os calouros…</p></main>
+
+<footer class="rodape">
+  <div class="miolo">
+    <div><h3>De onde vêm os números</h3><p>Dos <a href="https://dados.unb.br/dataset/dados-referente-aos-alunos-de-graduacao-pos-graduacao-latu-sensu-mestrado-e-doutorado">Dados Abertos da UnB</a> (SIGRA e SIGAA, licença CC-BY) e do <a href="https://dados.unb.br/dataset/cursos-de-graduacao">cadastro de cursos</a>. <span id="rodape-lote"></span></p></div>
+    <div><h3>Privacidade</h3><p>Ninguém é identificável: os códigos dos alunos viraram um hash, a data de nascimento virou faixa de idade e grupos com menos de 10 pessoas não aparecem. <a href="#/sobre">Como protegemos os dados</a>.</p></div>
+    <div><h3>O projeto</h3><p>Squad G2 · Sistemas de Banco de Dados 2 · FCTE/UnB · 2026. <a href="https://trajetorias-academicas-bd2-2026-2.github.io/documentation/">Como foi feito</a> · <a href="catalogo/">Catálogo de dados</a></p></div>
+  </div>
 </footer>
+<div class="dica" id="dica" role="status"></div>
 
 <script>
 (() => {
-  const CURSOS = {
-    FGA_SOFT:  { curto: 'Software',     cor: '#4C8DFF', ic: 'i-codigo' },
-    FGA_AERO:  { curto: 'Aeroespacial', cor: '#9B7BFF', ic: 'i-aviao' },
-    FGA_AUTO:  { curto: 'Automotiva',   cor: '#FF7A59', ic: 'i-carro' },
-    FGA_ELET:  { curto: 'Eletrônica',   cor: '#2BC4A9', ic: 'i-chip' },
-    FGA_ENERG: { curto: 'Energia',      cor: '#FFC145', ic: 'i-raio' },
-  };
-  const ORDEM = ['FGA_SOFT', 'FGA_AERO', 'FGA_AUTO', 'FGA_ELET', 'FGA_ENERG'];
-  const POR_CADEIRA = 20;
-  const NS = 'http://www.w3.org/2000/svg';
-  const fmt = n => new Intl.NumberFormat('pt-BR').format(Math.round(n));
+  'use strict';
+  // ================================================================ utilidades
+  const D = { dados: null, cursos: [], porSlug: new Map(), recorte: new Map(), coortes: new Map(), tempo: new Map() };
+  const app = document.getElementById('app');
+  const dica = document.getElementById('dica');
   const estatico = new URLSearchParams(location.search).get('modo') === 'estatico';
   if (estatico) document.documentElement.classList.add('estatico');
   const reduz = estatico || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const estado = { d: null, curso: 'FGA_SOFT' };
-
-  const MINUSC = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'para', 'a', 'o', 'à', 'ao', 'na', 'no', 'com']);
-  const titulo = t => t.toLowerCase().split(/\s+/).map((p, i) =>
-    /^(i|ii|iii|iv|v)$/i.test(p) ? p.toUpperCase() : (i && MINUSC.has(p) ? p : p[0].toUpperCase() + p.slice(1))).join(' ');
-  const semestreLongo = s => { const [a, p] = s.split('.'); return `${p}º semestre de ${a}`; };
-  const semestreCurto = s => s.replace('.', '/');
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const serie = c => estado.d.serie.filter(s => s.curso_codigo === c);
-  // valor do período inteiro de uma métrica oficial (camada semântica)
-  const total = (c, metrica) => Number((estado.d.totais.find(t => t.curso_codigo === c && t.metrica === metrica) || {}).valor || 0);
-  const nomeCompleto = c => titulo(estado.d.cursos.find(x => x.codigo === c).nome);
-  const el = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
-  const vezes = r => `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(r)}×`;
-
-  // ---------- dica ----------
-  const dica = document.getElementById('dica');
-  function ligarDica(alvo, texto) {
-    alvo.addEventListener('pointerenter', () => { dica.textContent = texto; dica.classList.add('on'); });
-    alvo.addEventListener('pointermove', e => { dica.style.left = `${Math.min(e.clientX + 14, innerWidth - 270)}px`; dica.style.top = `${e.clientY + 16}px`; });
-    alvo.addEventListener('pointerleave', () => dica.classList.remove('on'));
+  const nf = new Intl.NumberFormat('pt-BR');
+  const fmt = n => n == null ? '–' : nf.format(Math.round(n));
+  const pct = (x, casas = 0) => x == null ? '–' : `${(x * 100).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}%`;
+  const sem = s => s == null ? '–' : String(+s).replace('.', ',');
+  const anos = s => s == null ? '' : `${(s / 2).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} anos`;
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const semAcento = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const MINUSC = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'para', 'a', 'o', 'à', 'ao', 'na', 'no', 'com', 'como']);
+  const SIGLAS = new Set(['ii', 'iii', 'iv', 'uab', 'ledoc', 'cts']);
+  const titulo = t => String(t ?? '').toLowerCase().split(/(\s+|-|\/)/).map((p, i) =>
+    SIGLAS.has(p) ? p.toUpperCase() : (i && MINUSC.has(p)) ? p : p.charAt(0).toUpperCase() + p.slice(1)).join('');
+  const nomeCurso = c => titulo(c.nome);
+  const urlCurso = c => `#/curso/${c.slug}`;
+  const dataLonga = d => d ? new Date(`${String(d).slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const icone = (id, cor, tam = 22) => `<svg width="${tam}" height="${tam}" viewBox="0 0 ${id === 'i-canudo' ? '48 24' : '24 24'}" aria-hidden="true"><use href="#${id}" fill="${cor}"/></svg>`;
+  const CAMPI = ['Darcy Ribeiro', 'Ceilândia', 'Gama', 'Planaltina'];
+  const DESFECHOS = [
+    { k: 'formados', taxa: 'taxa_conclusao', classe: 'formado', ic: 'i-capelo', rot: 'Colaram grau', cor: 'var(--c-formado)', sub: 'saíram com o diploma' },
+    { k: 'matriculados', taxa: 'taxa_ainda_matriculados', classe: 'matriculado', ic: 'i-livro', rot: 'Ainda estudam', cor: 'var(--c-matric)', sub: 'seguem matriculados ou trancados' },
+    { k: 'trocas_de_curso', taxa: 'taxa_troca_de_curso', classe: 'troca', ic: 'i-troca', rot: 'Trocaram de curso', cor: 'var(--c-troca)', sub: 'continuam na UnB, em outro curso' },
+    { k: 'evadidos', taxa: 'taxa_evasao', classe: 'evadido', ic: 'i-porta', rot: 'Deixaram a UnB', cor: 'var(--c-evasao)', sub: 'abandono, desligamento ou cancelamento' },
+  ];
+  const DIMENSOES = [
+    { k: 'grupo_cota', rot: 'Cota' }, { k: 'forma_ingresso', rot: 'Forma de ingresso' },
+    { k: 'raca_cor', rot: 'Raça/cor' }, { k: 'sexo', rot: 'Sexo' }, { k: 'faixa_etaria', rot: 'Idade ao entrar' },
+  ];
+  const ORDEM_CAT = {
+    grupo_cota: ['Ampla concorrência', 'Escola pública (Lei de Cotas)', 'Cota racial UnB', 'Indígena', 'Pessoa com deficiência', 'Não informado'],
+    faixa_etaria: ['Até 18 anos', '19 a 20 anos', '21 a 24 anos', '25 a 29 anos', '30 anos ou mais', 'Não informado'],
+  };
+  const chaveR = (escopo, id, dim = 'total', cat = 'Todos') => `${escopo}|${id}|${dim}|${cat}`;
+  const R = (escopo, id, dim, cat) => D.recorte.get(chaveR(escopo, id, dim, cat));
+  const categorias = (escopo, id, dim) => {
+    const lista = D.dados.recorte.filter(r => r.escopo === escopo && r.escopo_id === id && r.dimensao === dim);
+    const ordem = ORDEM_CAT[dim];
+    return lista.sort((a, b) => ordem ? ordem.indexOf(a.categoria) - ordem.indexOf(b.categoria) : (b.ingressantes ?? -1) - (a.ingressantes ?? -1));
+  };
+  // agrega cursos já publicados (cada um com base >= k): soma as contagens e refaz as taxas
+  function somaCursos(cursos) { return somaLinhas(cursos.map(c => R('curso', c.sk))); }
+  function somaLinhas(linhas) {
+    const rs = linhas.filter(r => r && !r.suprimido);
+    if (!rs.length) return null;
+    const soma = k => rs.reduce((a, r) => a + (r[k] || 0), 0);
+    const base = soma('base');
+    const t = k => soma(k) / base;
+    return { suprimido: false, agregado: true, base, ingressantes: soma('ingressantes'), formados: soma('formados'), evadidos: soma('evadidos'),
+      trocas_de_curso: soma('trocas_de_curso'), matriculados: soma('matriculados'),
+      taxa_conclusao: t('formados'), taxa_evasao: t('evadidos'), taxa_troca_de_curso: t('trocas_de_curso'), taxa_ainda_matriculados: t('matriculados'),
+      mediana_semestres_ate_formar: null };
   }
-
-  // ---------- contador ----------
-  function contar(no, alvo, dur = 1400) {
-    if (reduz) { no.textContent = fmt(alvo); return; }
-    const t0 = performance.now();
+  // reparte 100 calouros entre os desfechos pelo método do maior resto (soma exata de 100)
+  function cem(r) {
+    const brutos = DESFECHOS.map(d => (r[d.taxa] || 0) * 100);
+    const base = brutos.map(Math.floor);
+    let falta = 100 - base.reduce((a, b) => a + b, 0);
+    brutos.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (falta > 0) { base[i]++; falta--; } });
+    return base;
+  }
+  function contar(no, alvo, dur = 1300) {
+    if (reduz) { no.textContent = fmt(alvo); no.dataset.v = alvo; return; }
+    const t0 = performance.now(), de = +(no.dataset.v || 0);
     const passo = t => {
       const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      no.textContent = fmt(alvo * e);
-      if (k < 1) requestAnimationFrame(passo);
+      no.textContent = fmt(de + (alvo - de) * e);
+      if (k < 1) requestAnimationFrame(passo); else no.dataset.v = alvo;
     };
     requestAnimationFrame(passo);
   }
+  function dicaEm(el, html) {
+    el.addEventListener('pointerenter', () => { dica.innerHTML = html; dica.classList.add('on'); });
+    el.addEventListener('pointermove', e => { dica.style.left = `${Math.min(e.clientX + 14, innerWidth - 290)}px`; dica.style.top = `${e.clientY + 16}px`; });
+    el.addEventListener('pointerleave', () => dica.classList.remove('on'));
+  }
+  const ativarDicas = raiz => raiz.querySelectorAll('[data-dica]').forEach(el => dicaEm(el, el.dataset.dica));
 
-  // ---------- grade de cadeiras ----------
-  function cadeiras(svg, n, cor, colunas, tam, atrasoBase) {
-    const g = el('g', { class: 'caindo' });
-    const passo = Math.max(6, Math.min(40, 900 / n));
-    for (let i = 0; i < n; i++) {
-      const x = (i % colunas) * (tam + 4), y = Math.floor(i / colunas) * (tam * 1.17 + 4);
-      const u = el('use', { href: '#cadeira', x, y, width: tam, height: tam * 1.17, fill: cor, class: 'cad' });
-      u.style.animationDelay = `${atrasoBase + i * passo}ms`;
-      g.append(u);
+  // ================================================================ cenas que se revelam
+  let acoes = {}, feitos = new Set(), obs = null;
+  function prepararCenas() {
+    obs?.disconnect(); feitos = new Set();
+    const cenas = app.querySelectorAll('.cena');
+    if (estatico || !('IntersectionObserver' in window)) {
+      cenas.forEach(s => s.classList.add('visivel'));
+      Object.entries(acoes).forEach(([id, f]) => { if (app.querySelector(`#${id}`)) { feitos.add(id); f(); } });
+      return;
     }
-    svg.append(g);
+    obs = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('visivel');
+      const id = e.target.id;
+      if (acoes[id] && !feitos.has(id)) { feitos.add(id); acoes[id](); }
+    }), { threshold: .22 });
+    cenas.forEach(s => obs.observe(s));
   }
-
-  // ---------- cena 0 ----------
-  function abertura() {
-    const jan = document.getElementById('janelas');
-    const posicoes = [[70, 200], [120, 200], [170, 200], [210, 200], [70, 250], [170, 250], [210, 250], [300, 240], [345, 240], [390, 240], [435, 240], [300, 290], [345, 290], [390, 290], [435, 290], [330, 170], [370, 170], [410, 170]];
-    posicoes.forEach(([x, y], i) => { const r = el('rect', { class: 'janela', x, y, width: 22, height: 26, rx: 3 }); r.style.animationDelay = `${1.4 + i * .06}s`; jan.append(r); });
-    const g = document.getElementById('cads-abertura');
-    ORDEM.forEach((c, i) => {
-      const u = el('use', { href: '#cadeira', x: 60 + i * 86, y: 372, width: 30, height: 35, fill: CURSOS[c].cor, class: 'cad' });
-      u.style.animation = reduz ? 'none' : `cai .6s cubic-bezier(.3,1.4,.5,1) ${2.2 + i * .15}s both`;
-      g.append(u);
-    });
-  }
-
-  // ---------- cena 1 ----------
-  function salaExemplo() {
-    const svg = document.getElementById('sala-exemplo');
-    const cor = i => (i < 18 ? '#4C8DFF' : i < 30 ? '#FFC145' : '#5C6A8A');
-    // ordem fixa, espalhada, para parecer uma sala de verdade
-    const ordem = [...Array(60).keys()].sort((a, b) => ((a * 37) % 60) - ((b * 37) % 60));
-    const g = el('g', { class: 'caindo', transform: 'translate(8 4)' });
-    ordem.forEach((t, i) => {
-      const u = el('use', { href: '#cadeira', x: (i % 12) * 32, y: Math.floor(i / 12) * 46, width: 24, height: 28, fill: cor(t), class: 'cad' });
-      u.style.animationDelay = `${i * 22}ms`;
-      g.append(u);
-    });
-    svg.append(g);
-  }
-
-  // ---------- cenas 2 e 3 ----------
-  function salas(alvo, semestre, comSelo) {
-    const box = document.getElementById(alvo);
-    box.innerHTML = '';
-    ORDEM.forEach(c => {
-      const s = serie(c), v = s.find(x => x.semestre === semestre).vagas_reservadas;
-      const n = Math.max(1, Math.round(v / POR_CADEIRA));
-      const colunas = 9, linhas = Math.max(4, Math.ceil(n / colunas));
-      const sala = document.createElement('div');
-      sala.className = 'sala entra';
-      sala.innerHTML = `<div class="nome"><i style="background:${CURSOS[c].cor}"></i>${CURSOS[c].curto}</div><div class="num"><span>0</span><small>lugares</small></div>`;
-      const svg = el('svg', { viewBox: `0 0 ${colunas * 22} ${linhas * 25.06}`, 'aria-hidden': 'true' });
-      sala.append(svg);
-      sala.setAttribute('role', 'img');
-      sala.setAttribute('aria-label', `${nomeCompleto(c)}: ${fmt(v)} lugares guardados no ${semestreLongo(semestre)}`);
-      sala.dataset.n = n; sala.dataset.v = v; sala.dataset.cor = CURSOS[c].cor;
-      if (comSelo) {
-        const r = v / s[0].vagas_reservadas;
-        const selo = document.createElement('span');
-        selo.className = 'selo';
-        selo.style.background = r >= 1 ? 'var(--elet)' : 'var(--auto)';
-        selo.textContent = r >= 1.95 ? `${vezes(r)} mais` : `${r >= 1 ? '+' : '−'}${Math.round(Math.abs(r - 1) * 100)}%`;
-        sala.append(selo);
-      }
-      ligarDica(sala, `${nomeCompleto(c)}: ${fmt(v)} lugares guardados no ${semestreLongo(semestre)}`);
-      box.append(sala);
-    });
-  }
-  function animarSalas(alvo) {
-    document.querySelectorAll(`#${alvo} .sala`).forEach((sala, i) => {
-      const svg = sala.querySelector('svg');
-      if (svg.childNodes.length) return;
-      cadeiras(svg, +sala.dataset.n, sala.dataset.cor, 9, 18, 300 + i * 120);
-      contar(sala.querySelector('.num span'), +sala.dataset.v);
-    });
-  }
-  function frasesSalas() {
-    const v = (c, s) => serie(c).find(x => x.semestre === s).vagas_reservadas;
-    document.getElementById('frase-2022').innerHTML =
-      `Software já guardava mais que os outros, mas a diferença era pequena: <em style="background: rgba(76,141,255,.22)">${fmt(v('FGA_SOFT', '2022.1'))}</em> lugares, contra <em style="background: rgba(43,196,169,.22)">${fmt(v('FGA_ELET', '2022.1'))}</em> de Eletrônica.`;
-    const outros = ORDEM.filter(c => c !== 'FGA_SOFT').map(c => v(c, '2026.1'));
-    const r = v('FGA_SOFT', '2026.1') / v('FGA_SOFT', '2022.1');
-    document.getElementById('frase-2026').innerHTML =
-      `Software passou a ter <em style="background: rgba(76,141,255,.28)">${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(r)} vezes mais</em> lugares guardados. Os outros quatro cursos ficaram entre ${fmt(Math.min(...outros))} e ${fmt(Math.max(...outros))}, todos abaixo de 2022.`;
-  }
-
-  // ---------- seleção de curso ----------
-  function botoes(alvoId, classe) {
-    const box = document.getElementById(alvoId);
-    box.innerHTML = '';
-    ORDEM.forEach(c => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = classe; b.dataset.curso = c;
-      b.setAttribute('aria-pressed', c === estado.curso);
-      b.style.setProperty('--cor', CURSOS[c].cor);
-      if (classe === 'chip') b.innerHTML = `<i style="background:${CURSOS[c].cor}"></i>${CURSOS[c].curto}`;
-      else b.innerHTML = `<span class="ic"><svg width="22" height="22" aria-hidden="true"><use href="#${CURSOS[c].ic}"/></svg></span><strong>${CURSOS[c].curto}</strong><small>${fmt(serie(c).at(-1).vagas_reservadas)} lugares em 2026</small>`;
-      b.addEventListener('click', () => escolher(c));
-      box.append(b);
-    });
-  }
-  function escolher(c) {
-    estado.curso = c;
-    document.querySelectorAll('[data-curso]').forEach(b => b.setAttribute('aria-pressed', b.dataset.curso === c));
-    try { localStorage.setItem('lugares.curso', c); } catch (e) {}
-    linhaTempo(); explore();
-  }
-
-  // ---------- cena 4 ----------
-  function linhaTempo() {
-    const box = document.getElementById('linha-tempo');
-    const s = serie(estado.curso), cor = CURSOS[estado.curso].cor;
-    const L = Math.max(box.clientWidth, 320), estreito = L < 600, A = estreito ? 260 : 320;
-    const m = { e: 24, d: 24, t: 50, b: 44 };
-    const max = Math.max(...s.map(x => x.vagas_reservadas)) * 1.12;
-    const x = i => m.e + i * (L - m.e - m.d) / (s.length - 1);
-    const y = v => m.t + (A - m.t - m.b) * (1 - v / max);
-    const svg = el('svg', { viewBox: `0 0 ${L} ${A}`, role: 'img', 'aria-label': `Lugares guardados para ${nomeCompleto(estado.curso)}, semestre a semestre` });
-    svg.style.width = '100%'; svg.style.height = 'auto'; svg.style.overflow = 'visible';
-    const i23 = s.findIndex(p => p.semestre === '2023.2');
-    if (i23 >= 0) {
-      svg.append(el('line', { x1: x(i23), x2: x(i23), y1: m.t - 24, y2: A - m.b, stroke: '#C9D0DF', 'stroke-dasharray': '4 6', 'stroke-width': 2 }));
-      const t = el('text', { x: x(i23) + 8, y: m.t - 12, fill: '#4E5B78', 'font-size': estreito ? 13 : 15, 'font-weight': 600, 'font-family': 'Figtree, sans-serif' });
-      t.textContent = estreito ? 'mudou o registro' : 'aqui a forma de registrar mudou';
-      svg.append(t);
-    }
-    svg.append(el('line', { x1: m.e, x2: L - m.d, y1: A - m.b, y2: A - m.b, stroke: '#C9D0DF', 'stroke-width': 2 }));
-    const d = s.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.vagas_reservadas).toFixed(1)}`).join('');
-    const area = el('path', { d: `${d}L${x(s.length - 1)},${A - m.b}L${x(0)},${A - m.b}Z`, fill: cor, 'fill-opacity': .16 });
-    const trilha = el('path', { d, class: 'trilha', stroke: cor });
-    svg.append(area, trilha);
-    s.forEach((p, i) => {
-      if (!estreito || i % 2 === 0 || i === s.length - 1) {
-        const t = el('text', { x: x(i), y: A - m.b + 28, 'text-anchor': 'middle', fill: '#4E5B78', 'font-size': 14, 'font-family': 'Figtree, sans-serif' });
-        t.textContent = semestreCurto(p.semestre); svg.append(t);
-      }
-      const ponto = el('circle', { cx: x(i), cy: y(p.vagas_reservadas), r: 7, fill: '#F4F6FB', stroke: cor, 'stroke-width': 3 });
-      ligarDica(ponto, `${semestreLongo(p.semestre)}: ${fmt(p.vagas_reservadas)} lugares, em ${fmt(p.turmas_com_reserva)} turmas`);
-      svg.append(ponto);
-    });
-    const ultimo = s.at(-1);
-    [[0, 'start'], [s.length - 1, 'end']].forEach(([i, ancora]) => {
-      const vizinho = s[i === 0 ? 1 : i - 1].vagas_reservadas;
-      const abaixo = vizinho > s[i].vagas_reservadas && y(s[i].vagas_reservadas) + 40 < A - m.b;
-      const t = el('text', { x: x(i), y: y(s[i].vagas_reservadas) + (abaixo ? 34 : -18), 'text-anchor': ancora, class: 'valor-ponto', fill: '#14213D' });
-      t.textContent = fmt(s[i].vagas_reservadas); svg.append(t);
-    });
-    const viajante = el('circle', { r: 11, fill: cor, stroke: '#F4F6FB', 'stroke-width': 4 });
-    svg.append(viajante);
-    box.replaceChildren(svg);
-    const comp = trilha.getTotalLength();
-    const fim = trilha.getPointAtLength(comp);
-    if (reduz) { viajante.setAttribute('cx', fim.x); viajante.setAttribute('cy', fim.y); }
-    else {
-      trilha.style.strokeDasharray = comp; trilha.style.strokeDashoffset = comp;
-      trilha.getBoundingClientRect();
-      trilha.style.transition = 'stroke-dashoffset 1.8s ease';
-      trilha.style.strokeDashoffset = 0;
-      const t0 = performance.now();
-      const anda = t => { const k = Math.min(1, (t - t0) / 1800); const p = trilha.getPointAtLength(comp * k); viajante.setAttribute('cx', p.x); viajante.setAttribute('cy', p.y); if (k < 1) requestAnimationFrame(anda); };
-      requestAnimationFrame(anda);
-    }
-    const pico = s.reduce((a, b) => b.vagas_reservadas > a.vagas_reservadas ? b : a);
-    const vale = s.reduce((a, b) => b.vagas_reservadas < a.vagas_reservadas ? b : a);
-    const r = ultimo.vagas_reservadas / s[0].vagas_reservadas;
-    const variacao = r >= 1.95 ? `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(r)} vezes mais` : r >= 1 ? `${Math.round((r - 1) * 100)}% mais` : `${Math.round((1 - r) * 100)}% menos`;
-    document.getElementById('resumo-tempo').innerHTML =
-      `Em <b>${CURSOS[estado.curso].curto}</b>, 2026 começou com <b>${variacao}</b> lugares guardados do que 2022. ` +
-      (pico.semestre === ultimo.semestre ? 'É o maior valor de toda a série.' : `O ponto mais alto foi no ${semestreLongo(pico.semestre)} (${fmt(pico.vagas_reservadas)}), e o mais baixo, no ${semestreLongo(vale.semestre)} (${fmt(vale.vagas_reservadas)}).`);
-  }
-
-  // ---------- cena 5 ----------
-  function origem() {
-    // lugares por departamento e a parte "de fora" vêm prontos da camada semântica
-    const dados = ORDEM.map(c => {
-      const r = { fcte: 0, mat: 0, fis: 0 };
-      estado.d.origem.filter(o => o.curso_codigo === c).forEach(o => {
-        r[o.unidade === 'FGA' ? 'fcte' : o.unidade === 'MAT' ? 'mat' : 'fis'] += o.valor;
-      });
-      const t = r.fcte + r.mat + r.fis;
-      return { c, ...r, t, fora: total(c, 'participacao_outros_departamentos') };
-    });
-    const pct = v => fmt(100 * v);
-    document.getElementById('fileiras').innerHTML = dados.map(d => `
-      <div class="fileira" role="img" aria-label="${CURSOS[d.c].curto}: ${pct(d.fcte / d.t)}% da FCTE, ${pct(d.mat / d.t)}% da Matemática, ${pct(d.fis / d.t)}% da Física e outros">
-        <span class="rot" style="color:${CURSOS[d.c].cor}">${CURSOS[d.c].curto}</span>
-        <span class="barra">
-          <span style="background:var(--fcte)" data-w="${100 * d.fcte / d.t}" title="Da própria FCTE: ${pct(d.fcte / d.t)}%"></span>
-          <span style="background:var(--mat)" data-w="${100 * d.mat / d.t}" title="Da Matemática: ${pct(d.mat / d.t)}%"></span>
-          <span style="background:var(--fis)" data-w="${100 * d.fis / d.t}" title="Da Física e outros: ${pct(d.fis / d.t)}%"></span>
-        </span>
-        <span class="fora">${pct(d.fora)}%<small>de fora</small></span>
-      </div>`).join('');
-    const maisFora = dados.reduce((a, b) => b.fora > a.fora ? b : a);
-    const menosFora = dados.reduce((a, b) => b.fora < a.fora ? b : a);
-    document.getElementById('frase-origem').innerHTML =
-      `Em <em style="background: color-mix(in oklab, ${CURSOS[maisFora.c].cor} 30%, transparent)">${CURSOS[maisFora.c].curto}</em>, ${pct(maisFora.fora)}% dos lugares vêm de Matemática e Física. Em <em style="background: color-mix(in oklab, ${CURSOS[menosFora.c].cor} 30%, transparent)">${CURSOS[menosFora.c].curto}</em>, só ${pct(menosFora.fora)}%: quase tudo é combinado dentro da própria faculdade.`;
-  }
-  function animarOrigem() {
-    document.querySelectorAll('#fileiras .barra span').forEach(s => { s.style.width = `${s.dataset.w}%`; });
-    const g = document.getElementById('cads-voando');
-    if (g.childNodes.length || reduz) return;
-    [['#4C8DFF', 80, 70], ['#FF7A59', 210, 110], ['#FFC145', 340, 130]].forEach(([cor, x0, y0], k) => {
-      for (let i = 0; i < 3; i++) {
-        const u = el('use', { href: '#cadeira', x: x0 - 10, y: y0, width: 20, height: 23, fill: cor });
-        u.animate([{ transform: 'translate(0,0)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'translate(0,-64px)', opacity: 0 }],
-          { duration: 2400, delay: k * 300 + i * 800, iterations: Infinity, easing: 'ease-in-out' });
-        g.append(u);
-      }
-    });
-  }
-
-  // ---------- cena 6 ----------
-  function cobertura() {
-    const box = document.getElementById('cobertura');
-    const cob = estado.d.cobertura;
-    let pior = null;
-    box.innerHTML = '';
-    ORDEM.forEach(c => {
-      const lista = cob.filter(x => x.curso_codigo === c).sort((a, b) => (b.semestres_com_reserva > 0) - (a.semestres_com_reserva > 0));
-      const com = total(c, 'obrigatorias_cobertas'), noCurriculo = total(c, 'obrigatorias_no_curriculo'), nunca = noCurriculo - com;
-      if (!pior || nunca / noCurriculo > pior.p) pior = { c, p: nunca / noCurriculo, nunca, total: noCurriculo };
-      const corTexto = c === 'FGA_ENERG' ? '#9A6A00' : c === 'FGA_ELET' ? '#12806D' : CURSOS[c].cor;
-      const linha = document.createElement('div');
-      linha.className = 'cob';
-      linha.style.setProperty('--cor', CURSOS[c].cor);
-      linha.innerHTML = `<span class="rot" style="color:${corTexto}">${CURSOS[c].curto}</span>
-        <span class="cartas" role="img" aria-label="${CURSOS[c].curto}: ${com} de ${noCurriculo} matérias obrigatórias guardaram lugar">${lista.map(x =>
-          `<span class="carta" data-acesa="${x.semestres_com_reserva > 0}" title="${esc(titulo(x.disciplina_nome))}: ${x.semestres_com_reserva > 0 ? `guardou lugar em ${x.semestres_com_reserva} de 9 semestres` : 'nunca guardou lugar para o curso'}"></span>`).join('')}</span>
-        <span class="txt"><b>${nunca} de ${noCurriculo}</b>nunca guardaram lugar</span>`;
-      box.append(linha);
-    });
-    const totalGeral = ORDEM.reduce((a, c) => a + total(c, 'obrigatorias_no_curriculo'), 0);
-    const nuncaTotal = ORDEM.reduce((a, c) => a + total(c, 'obrigatorias_no_curriculo') - total(c, 'obrigatorias_cobertas'), 0);
-    document.getElementById('frase-cobertura').innerHTML =
-      `Somando os cinco cursos, <em style="background: rgba(255,122,89,.2)">${nuncaTotal} das ${totalGeral}</em> matérias obrigatórias nunca guardaram um lugar sequer para o curso que as exige. Em ${CURSOS[pior.c].curto}, são ${pior.nunca} de ${pior.total}.`;
-  }
-  function animarCobertura() {
-    document.querySelectorAll('#cobertura .carta[data-acesa="true"]').forEach((c, i) => {
-      setTimeout(() => c.classList.add('acesa'), reduz ? 0 : 200 + i * 14);
-    });
-  }
-
-  // ---------- cena 7 ----------
-  function explore() {
-    const c = estado.curso, s = serie(c);
-    const linhas = estado.d.disciplinas.filter(d => d.curso_codigo === c && d.obrigatoria);
-    const com = total(c, 'obrigatorias_cobertas'), noCurriculo = total(c, 'obrigatorias_no_curriculo');
-    const ultimo = s.at(-1);
-    const ano = k => Math.floor(k / 10);
-    const mapa = new Map();
-    linhas.forEach(d => {
-      if (![2022, 2025].includes(ano(d.semestre_key))) return;
-      const r = mapa.get(d.disciplina_codigo) || { nome: d.disciplina_nome, a: 0, b: 0 };
-      if (ano(d.semestre_key) === 2022) r.a += d.vagas_reservadas; else r.b += d.vagas_reservadas;
-      mapa.set(d.disciplina_codigo, r);
-    });
-    const difs = [...mapa.values()].map(r => ({ ...r, d: r.b - r.a })).filter(r => r.d);
-    const sobe = difs.filter(r => r.d > 0).sort((a, b) => b.d - a.d).slice(0, 4);
-    const desce = difs.filter(r => r.d < 0).sort((a, b) => a.d - b.d).slice(0, 4);
-    const nomes = new Map(estado.d.cobertura.map(x => [x.disciplina_codigo, x.disciplina_nome]));
-    estado.d.disciplinas.forEach(d => nomes.has(d.disciplina_codigo) || nomes.set(d.disciplina_codigo, d.disciplina_nome));
-    const grandes = estado.d.alertas.filter(a => a.curso_codigo === c);
-    const ultimoSem = grandes.length ? grandes.map(a => a.semestre).sort().at(-1) : null;
-    const grandesUlt = grandes.filter(a => a.semestre === ultimoSem).slice(0, 5);
-    const pctFora = ultimo.participacao_outros || 0;
-    const item = (r, cl) => `<li><span class="seta ${cl}" aria-hidden="true">${cl === 'sobe' ? '↑' : '↓'}</span><span class="nm">${esc(titulo(r.nome))}</span><span class="q" style="color: var(${cl === 'sobe' ? '--ganho' : '--perda'})">${r.d > 0 ? '+' : '−'}${fmt(Math.abs(r.d))} lugares</span></li>`;
-
-    const painel = document.getElementById('painel-curso');
-    painel.style.setProperty('--cor', CURSOS[c].cor);
-    painel.innerHTML = `
-      <div class="historia">
-        <div class="fato"><b>${fmt(ultimo.vagas_reservadas)}</b><p>lugares guardados para ${esc(nomeCompleto(c))} no 1º semestre de 2026, em ${fmt(ultimo.turmas_com_reserva)} turmas.</p></div>
-        <div class="fato"><b>${com} de ${noCurriculo}</b><p>matérias obrigatórias do curso guardaram lugar pelo menos uma vez desde 2022.</p></div>
-        <div class="fato"><b>${fmt(pctFora * 100)}%</b><p>dos lugares de 2026 vêm de matérias de outros departamentos, como Matemática e Física.</p></div>
-      </div>
-      <div class="bloco">
-        <h3>Onde mais mudou</h3>
-        <p class="sub">Lugares guardados em 2025 comparados com 2022, matéria por matéria.</p>
-        ${sobe.length ? `<ul class="mov">${sobe.map(r => item(r, 'sobe')).join('')}</ul>` : ''}
-        ${desce.length ? `<ul class="mov" style="margin-top:10px">${desce.map(r => item(r, 'desce')).join('')}</ul>` : ''}
-        ${!sobe.length && !desce.length ? '<p class="vazio">Nenhuma matéria mudou entre 2022 e 2025.</p>' : ''}
-      </div>
-      <div class="bloco">
-        <h3>Vale conferir antes do próximo semestre</h3>
-        <p class="sub">${ultimoSem ? `Turmas que guardaram 50 lugares ou mais para o curso no ${semestreLongo(ultimoSem)}.` : 'Turmas que guardaram 50 lugares ou mais para o curso.'}</p>
-        ${grandesUlt.length ? `<ul class="atencao">${grandesUlt.map(a => `<li><span>${esc(titulo(nomes.get(a.disciplina_codigo) || a.disciplina_codigo))}</span><span class="q">${fmt(a.vagas_reservadas)} lugares</span></li>`).join('')}</ul>`
-          : '<p class="vazio">Nenhuma turma guardou 50 lugares ou mais para este curso. As reservas são todas pequenas.</p>'}
-      </div>`;
-  }
-
-  // ---------- revelação por rolagem ----------
-  const acoes = {
-    'cap-2': () => animarSalas('salas-2022'),
-    'cap-3': () => animarSalas('salas-2026'),
-    'cap-4': () => linhaTempo(),
-    'cap-5': () => animarOrigem(),
-    'cap-6': () => animarCobertura(),
-  };
-  const feitos = new Set();
-  const obs = new IntersectionObserver(entradas => entradas.forEach(e => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('visivel');
-    const id = e.target.id;
-    if (acoes[id] && !feitos.has(id)) { feitos.add(id); acoes[id](); }
-  }), { threshold: .2 });
-
   addEventListener('scroll', () => {
     const h = document.documentElement;
     document.getElementById('progresso').style.width = `${100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)}%`;
   }, { passive: true });
-  let espera;
-  addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => estado.d && feitos.has('cap-4') && linhaTempo(), 150); });
 
-  document.getElementById('cap-0').classList.add('visivel');
-  abertura();
-  salaExemplo();
+  // ================================================================ a turma de 100
+  function turmaSVG(id, rotulo) {
+    let s = `<svg class="turma" id="${id}" viewBox="0 0 400 400" role="img" aria-label="${esc(rotulo)}">`;
+    for (let i = 0; i < 100; i++) {
+      const x = (i % 10) * 40 + 4, y = Math.floor(i / 10) * 40 + 4;
+      s += `<g class="p" style="animation-delay:${reduz ? 0 : (i % 10) * 18 + Math.floor(i / 10) * 45}ms"><use href="#i-aluno" x="${x}" y="${y}" width="32" height="32"/></g>`;
+    }
+    return s + '</svg>';
+  }
+  function chegarTurma(svg) {
+    svg.classList.remove('caindo'); void svg.getBoundingClientRect(); svg.classList.add('caindo');
+  }
+  // vira cada calouro no seu desfecho, em ordem: diploma, ainda estudando, trocou, saiu
+  function destinoTurma(svg, r, placar) {
+    const qtd = cem(r), destinos = [];
+    DESFECHOS.forEach((d, i) => { for (let k = 0; k < qtd[i]; k++) destinos.push(d); });
+    svg.querySelectorAll('.p').forEach((g, i) => {
+      const d = destinos[i], use = g.querySelector('use');
+      const aplicar = () => {
+        g.classList.remove('formado', 'matriculado', 'troca', 'evadido', 'pula');
+        if (!d) { use.setAttribute('href', '#i-aluno'); return; }
+        use.setAttribute('href', `#${d.ic}`); g.classList.add(d.classe);
+        if (!reduz) { void g.getBoundingClientRect(); g.classList.add('pula'); }
+      };
+      if (reduz) aplicar(); else setTimeout(aplicar, 250 + i * 22);
+    });
+    svg.setAttribute('aria-label', `De cada 100 calouros: ${DESFECHOS.map((d, i) => `${qtd[i]} ${d.rot.toLowerCase()}`).join(', ')}`);
+    if (placar) DESFECHOS.forEach((d, i) => { const no = placar.querySelector(`[data-n="${d.k}"]`); if (no) setTimeout(() => contar(no, qtd[i], 1200), reduz ? 0 : 400); });
+  }
+  const placarHTML = () => `<div class="placar">${DESFECHOS.map(d => `<div class="item"><span class="ic">${icone(d.ic, d.cor, 26)}</span><p class="rot">${d.rot}<small>${d.sub}</small></p><p class="num" data-n="${d.k}">0</p></div>`).join('')}</div>`;
 
-  // Com o servidor do projeto, os dados vêm da API. Na versão publicada no
-  // GitHub Pages não há servidor: o mesmo JSON fica num arquivo ao lado da página.
+  // ================================================================ tempo até o diploma
+  function tempoBloco(cont, escopo, id, textoEscopo) {
+    const linhas = D.tempo.get(`${escopo}|${id}`);
+    if (!linhas || !linhas.length) { cont.innerHTML = '<p class="vazio">Poucos formados com data conhecida para desenhar a distribuição (precisa de pelo menos 30).</p>'; return null; }
+    const W = 1000, H = 300, M = { t: 40, r: 10, b: 40, l: 10 };
+    const maxP = Math.max(...linhas.map(l => l.parcela_no_semestre));
+    const larg = (W - M.l - M.r) / linhas.length;
+    const mediana = linhas.find(l => l.parcela_ate >= .5).semestres;
+    const xDe = s => M.l + (s - linhas[0].semestres) * larg + larg / 2;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribuição do tempo até formar, de 6 a 20 semestres. Mediana: ${mediana} semestres.">`;
+    linhas.forEach((l, i) => {
+      const h = (l.parcela_no_semestre / maxP) * (H - M.t - M.b), x = M.l + i * larg + 4;
+      s += `<rect class="col" data-s="${l.semestres}" x="${x}" y="${reduz ? H - M.b - h : H - M.b}" width="${larg - 8}" height="${reduz ? h : 0}" data-h="${h}" rx="5" data-dica="<b>${l.semestres === 6 ? '6 ou menos' : l.semestres === 20 ? '20 ou mais' : l.semestres} semestres</b>: ${pct(l.parcela_no_semestre, 1)} dos formados"/>`;
+    });
+    s += '<g class="eixo">' + linhas.map(l => `<text x="${xDe(l.semestres)}" y="${H - 14}" text-anchor="middle">${l.semestres === 6 ? '≤6' : l.semestres === 20 ? '20+' : l.semestres}</text>`).join('') + '</g>';
+    s += `<g class="canudo" transform="translate(${xDe(mediana) - 24} 2)"><use href="#i-canudo" width="48" height="24" fill="var(--c-matric)"/></g></svg>`;
+    cont.innerHTML = `${s}<div class="controle"><label for="${cont.id}-r" class="sr">Até quantos semestres</label>
+      <input type="range" id="${cont.id}-r" min="6" max="20" step="1" value="10" aria-describedby="${cont.id}-l">
+      <p class="leitura" id="${cont.id}-l" aria-live="polite"></p></div>
+      <p class="nota">Semestres contados do ano de ingresso até a formatura${textoEscopo ? `, ${textoEscopo}` : ''}. Turmas que entraram de ${D.dados.meta.primeira_coorte} a ${D.dados.meta.ultima_coorte_madura}; ${fmt(linhas[0].formados_com_tempo)} formados com data conhecida. A maioria dos cursos é planejada para 8 a 10 semestres.</p>`;
+    const faixa = cont.querySelector('input'), leitura = cont.querySelector('.leitura'), canudo = cont.querySelector('.canudo');
+    const desenhar = n => {
+      const l = linhas.find(x => x.semestres === n);
+      cont.querySelectorAll('.col').forEach(c => c.setAttribute('fill', +c.dataset.s <= n ? 'var(--c-formado)' : 'var(--giz-3)'));
+      canudo.setAttribute('transform', `translate(${xDe(n) - 24} 2)`);
+      const cada = Math.round(l.parcela_ate * 100);
+      leitura.innerHTML = n === 20 ? 'Todos os formados, inclusive quem levou 20 semestres ou mais.'
+        : `Em até <b>${n} semestres</b> (${anos(n)}), <b>${cada} em cada 100</b> formados já tinham o diploma.`;
+    };
+    faixa.addEventListener('input', () => desenhar(+faixa.value));
+    desenhar(10);
+    ativarDicas(cont);
+    const crescer = () => cont.querySelectorAll('.col').forEach((c, i) => setTimeout(() => {
+      const h = +c.dataset.h; c.setAttribute('height', h); c.setAttribute('y', H - M.b - h);
+    }, reduz ? 0 : i * 45));
+    return { crescer, mediana, linhas };
+  }
+
+  // ================================================================ série por coorte
+  function graficoCoortes(cont, escopo, id) {
+    const linhas = (D.coortes.get(`${escopo}|${id}`) || []).filter(l => !l.suprimido);
+    if (linhas.length < 2) { cont.innerHTML = '<p class="vazio">Poucas turmas com 10 alunos ou mais para desenhar a série.</p>'; return; }
+    const W = 1000, H = 330, M = { t: 18, r: 170, b: 36, l: 44 };
+    const anosX = linhas.map(l => l.ano_ingresso), a0 = Math.min(...anosX), a1 = Math.max(...anosX);
+    const x = a => M.l + (a1 === a0 ? 0 : (a - a0) / (a1 - a0)) * (W - M.l - M.r);
+    const y = v => M.t + (1 - v) * (H - M.t - M.b);
+    const madura = D.dados.meta.ultima_coorte_madura;
+    const series = [
+      { k: 'taxa_conclusao', rot: 'Colaram grau', cor: 'var(--c-formado)' },
+      { k: 'taxa_evasao', rot: 'Deixaram a UnB', cor: 'var(--c-evasao)' },
+      { k: 'taxa_ainda_matriculados', rot: 'Ainda estudam', cor: 'var(--c-matric)' },
+    ];
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Por ano de entrada, de ${a0} a ${a1}: parte que se formou, que deixou a UnB e que ainda estuda">`;
+    if (a1 > madura) {
+      const x0 = x(Math.max(madura + 0.5, a0));
+      s += `<rect class="andamento" x="${x0}" y="${M.t}" width="${x(a1) - x0 + 10}" height="${H - M.t - M.b}" rx="8"/><text class="andamento-rot" x="${x0 + 10}" y="${M.t + 18}">turmas ainda em andamento</text>`;
+    }
+    s += '<g class="grade eixo">';
+    for (const v of [0, .25, .5, .75, 1]) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${M.l - 8}" y="${y(v) + 4}" text-anchor="end">${v * 100}%</text>`;
+    for (const a of anosX) if ((a - a0) % 2 === 0 || a === a1) s += `<text x="${x(a)}" y="${H - 10}" text-anchor="middle">${a}</text>`;
+    s += '</g>';
+    const fins = [];
+    for (const se of series) {
+      const pts = linhas.filter(l => l[se.k] != null).map(l => [x(l.ano_ingresso), y(l[se.k])]);
+      s += `<path class="serie" stroke="${se.cor}" d="M${pts.map(p => p.join(',')).join('L')}"/>`;
+      const u = pts[pts.length - 1];
+      s += `<circle class="ponto" cx="${u[0]}" cy="${u[1]}" r="5" fill="${se.cor}"/>`;
+      fins.push({ y: u[1], rot: se.rot });
+    }
+    fins.sort((p, q) => p.y - q.y);
+    for (let i = 1; i < fins.length; i++) if (fins[i].y - fins[i - 1].y < 18) fins[i].y = fins[i - 1].y + 18;
+    for (const f of fins) s += `<text class="rot-fim" x="${W - M.r + 12}" y="${f.y + 5}" fill="currentColor">${f.rot}</text>`;
+    s += `<line class="mira" x1="0" x2="0" y1="${M.t}" y2="${H - M.b}"/><rect x="${M.l}" y="${M.t}" width="${W - M.l - M.r}" height="${H - M.t - M.b}" fill="transparent" class="alvo"/></svg>`;
+    cont.innerHTML = s + `<details class="dados"><summary>Ver os números em tabela</summary><div class="tabela-wrap"><table><thead><tr><th>Entraram em</th><th class="num">Calouros</th><th class="num">Colaram grau</th><th class="num">Deixaram a UnB</th><th class="num">Trocaram de curso</th><th class="num">Ainda estudam</th></tr></thead><tbody>${
+      linhas.map(l => `<tr><td>${l.ano_ingresso}${l.coorte_madura ? '' : ' <small>em andamento</small>'}</td><td class="num">${fmt(l.ingressantes)}</td><td class="num">${pct(l.taxa_conclusao, 1)}</td><td class="num">${pct(l.taxa_evasao, 1)}</td><td class="num">${pct(l.taxa_troca_de_curso, 1)}</td><td class="num">${pct(l.taxa_ainda_matriculados, 1)}</td></tr>`).join('')}</tbody></table></div></details>`;
+    const svg = cont.querySelector('svg'), mira = svg.querySelector('.mira'), alvo = svg.querySelector('.alvo');
+    alvo.addEventListener('pointermove', e => {
+      const caixa = svg.getBoundingClientRect(), px = (e.clientX - caixa.left) / caixa.width * W;
+      const l = linhas.reduce((m, c) => Math.abs(x(c.ano_ingresso) - px) < Math.abs(x(m.ano_ingresso) - px) ? c : m);
+      mira.setAttribute('x1', x(l.ano_ingresso)); mira.setAttribute('x2', x(l.ano_ingresso)); mira.style.opacity = .5;
+      dica.innerHTML = `<b>Entraram em ${l.ano_ingresso}</b> (${fmt(l.ingressantes)})${l.coorte_madura ? '' : ' · em andamento'}<br>Colaram grau: ${pct(l.taxa_conclusao, 1)}<br>Deixaram a UnB: ${pct(l.taxa_evasao, 1)}<br>Ainda estudam: ${pct(l.taxa_ainda_matriculados, 1)}`;
+      dica.style.left = `${Math.min(e.clientX + 14, innerWidth - 290)}px`; dica.style.top = `${e.clientY + 16}px`; dica.classList.add('on');
+    });
+    alvo.addEventListener('pointerleave', () => { mira.style.opacity = 0; dica.classList.remove('on'); });
+  }
+
+  // ================================================================ cotas em fileiras de capelos
+  function capelosHTML(lista, metrica) {
+    const d = metrica === 'evasao' ? DESFECHOS[3] : DESFECHOS[0];
+    return lista.map((r, idx) => {
+      const v = r[d.taxa] || 0, cheios = v * 10;
+      let svg = `<svg viewBox="0 0 520 52" role="img" aria-label="${esc(r.categoria)}: ${pct(v)}"><defs><clipPath id="cp-${idx}-${metrica}"><rect class="corte" x="0" y="0" width="${reduz ? cheios * 52 : 0}" data-w="${cheios * 52}" height="52"/></clipPath></defs>`;
+      for (let i = 0; i < 10; i++) svg += `<use href="#${d.ic}" x="${i * 52 + 4}" y="4" width="44" height="44" fill="var(--capelo-vazio)"/>`;
+      svg += `<g clip-path="url(#cp-${idx}-${metrica})">`;
+      for (let i = 0; i < 10; i++) svg += `<use href="#${d.ic}" x="${i * 52 + 4}" y="4" width="44" height="44" fill="${d.cor}"/>`;
+      svg += '</g></svg>';
+      return `<div class="linha"><p class="rot">${esc(r.categoria)}<small>${fmt(r.base)} calouros${r.mediana_semestres_ate_formar != null ? ` · ${sem(r.mediana_semestres_ate_formar)} semestres até formar (mediana)` : ''}</small></p>${svg}<p class="val">${pct(v)}</p></div>`;
+    }).join('');
+  }
+  const METRICAS_INEP = {
+    conclusao: { campo: 'taxa_conclusao', ic: 'i-capelo', cor: 'var(--c-formado)', rot: 'Concluíram', txt: 'concluíram o curso' },
+    prazo: { campo: 'taxa_conclusao_no_prazo', ic: 'i-capelo', cor: 'var(--c-matric)', rot: 'No prazo', txt: 'concluíram no prazo previsto' },
+    desistencia: { campo: 'taxa_desistencia', ic: 'i-porta', cor: 'var(--c-evasao)', rot: 'Desistiram', txt: 'desistiram do curso' },
+  };
+  function fileirasInep(lista, metrica, prefixo) {
+    const m = METRICAS_INEP[metrica];
+    return lista.map((l, idx) => {
+      const v = l[m.campo] ?? 0, cheios = v * 10, unb = l.grupo.startsWith('UnB');
+      let svg = `<svg viewBox="0 0 520 52" role="img" aria-label="${esc(l.grupo)}: ${pct(v)}"><defs><clipPath id="${prefixo}-${idx}"><rect class="corte" x="0" y="0" width="${reduz ? cheios * 52 : 0}" data-w="${cheios * 52}" height="52"/></clipPath></defs>`;
+      for (let i = 0; i < 10; i++) svg += `<use href="#${m.ic}" x="${i * 52 + 4}" y="4" width="44" height="44" fill="var(--capelo-vazio)"/>`;
+      svg += `<g clip-path="url(#${prefixo}-${idx})">`;
+      for (let i = 0; i < 10; i++) svg += `<use href="#${m.ic}" x="${i * 52 + 4}" y="4" width="44" height="44" fill="${m.cor}"/>`;
+      svg += '</g></svg>';
+      const sub = unb ? `${fmt(l.ingressantes)} calouros` : `${fmt(l.cursos)} cursos em ${fmt(l.instituicoes)} instituições · ${fmt(l.ingressantes)} calouros`;
+      return `<div class="linha${unb ? ' destaque' : ''}"><p class="rot">${esc(l.grupo)}<small>${sub}</small></p>${svg}<p class="val">${l[m.campo] == null ? '–' : pct(v)}</p></div>`;
+    }).join('');
+  }
+  function encherCapelos(cont) {
+    cont.querySelectorAll('.corte').forEach((c, i) => {
+      if (reduz) { c.setAttribute('width', c.dataset.w); return; }
+      const alvo = +c.dataset.w, t0 = performance.now() + i * 140;
+      const passo = t => { const k = Math.max(0, Math.min(1, (t - t0) / 1100)); c.setAttribute('width', alvo * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(passo); };
+      requestAnimationFrame(passo);
+    });
+  }
+
+  // ================================================================ componentes das páginas
+  function pilhaHTML(r, rot, sub) {
+    if (!r || r.suprimido) return `<div class="pilha"><div class="rot">${rot}${sub ? `<small>${sub}</small>` : ''}</div><div class="vazio" style="margin:0">Grupo com menos de 10 alunos: não exibido.</div><div class="n"></div></div>`;
+    const seg = DESFECHOS.map(d => {
+      const t = r[d.taxa] || 0;
+      return t <= 0 ? '' : `<span style="width:${t * 100}%;background:${d.cor}" data-dica="<b>${esc(d.rot)}</b>: ${pct(t, 1)} (${fmt(r[d.k])} de ${fmt(r.base)})">${t >= 0.09 ? `<b>${pct(t)}</b>` : ''}</span>`;
+    }).join('');
+    return `<div class="pilha"><div class="rot">${rot}${sub ? `<small>${sub}</small>` : ''}</div>
+      <div class="barra" role="img" aria-label="${esc(rot)}: ${DESFECHOS.map(d => `${d.rot.toLowerCase()} ${pct(r[d.taxa])}`).join(', ')}">${seg}</div>
+      <div class="n">${fmt(r.base)} alunos</div></div>`;
+  }
+  const legendaHTML = () => `<div class="legenda">${DESFECHOS.map(d => `<span>${icone(d.ic, d.cor, 18)}${d.rot}</span>`).join('')}</div>`;
+  function tiles(r, ref, refNome) {
+    if (!r || r.suprimido) return `<p class="vazio">Este grupo tem menos de 10 alunos nas turmas encerradas: os números não são exibidos, para proteger as pessoas.</p>`;
+    const comp = (v, rv) => {
+      if (!ref || ref.suprimido || v == null || rv == null) return '';
+      const dif = Math.round((v - rv) * 100);
+      return dif === 0 ? `<p class="comp">igual à ${refNome} (${pct(rv)})</p>` : `<p class="comp">${Math.abs(dif)} ponto${Math.abs(dif) > 1 ? 's' : ''} ${dif > 0 ? 'acima' : 'abaixo'} da ${refNome} (${pct(rv)})</p>`;
+    };
+    const med = r.mediana_semestres_ate_formar;
+    return `<div class="tiles">
+      <div class="tile"><p class="rot">${icone('i-capelo', 'var(--c-formado)', 18)}Colaram grau</p><p class="num">${pct(r.taxa_conclusao)}</p>${comp(r.taxa_conclusao, ref?.taxa_conclusao)}</div>
+      <div class="tile"><p class="rot">${icone('i-porta', 'var(--c-evasao)', 18)}Deixaram a UnB</p><p class="num">${pct(r.taxa_evasao)}</p>${comp(r.taxa_evasao, ref?.taxa_evasao)}</div>
+      <div class="tile"><p class="rot">${icone('i-troca', 'var(--c-troca)', 18)}Trocaram de curso</p><p class="num">${pct(r.taxa_troca_de_curso)}</p>${comp(r.taxa_troca_de_curso, ref?.taxa_troca_de_curso)}</div>
+      <div class="tile"><p class="rot">${icone('i-canudo', 'var(--c-matric)', 22)}Até o diploma</p><p class="num">${med == null ? '–' : sem(med)}<small>${med == null ? '' : 'semestres'}</small></p>
+        <p class="comp">${med == null ? (r.agregado ? 'veja na página de cada curso' : 'poucos formados com data conhecida') : `mediana, cerca de ${anos(med)}`}${ref && ref.mediana_semestres_ate_formar != null ? ` · ${refNome}: ${sem(ref.mediana_semestres_ate_formar)}` : ''}</p></div>
+    </div>`;
+  }
+  function blocoRecortes(cont, escopo, id) {
+    let atual = 'grupo_cota';
+    const desenhar = () => {
+      const lista = categorias(escopo, id, atual), visiveis = lista.filter(r => !r.suprimido), ocultos = lista.length - visiveis.length;
+      cont.querySelectorAll('.aba').forEach(b => b.setAttribute('aria-selected', b.dataset.dim === atual));
+      cont.querySelector('.corpo').innerHTML = (visiveis.length ? `<div class="pilhas">${visiveis.map(r => pilhaHTML(r, esc(r.categoria),
+        r.mediana_semestres_ate_formar != null ? `mediana de ${sem(r.mediana_semestres_ate_formar)} semestres até formar` : '')).join('')}</div>` : '<p class="vazio">Nenhum grupo com 10 alunos ou mais.</p>')
+        + (ocultos ? `<p class="nota">${ocultos} grupo${ocultos > 1 ? 's' : ''} com menos de 10 alunos não aparece${ocultos > 1 ? 'm' : ''}, para proteger as pessoas.</p>` : '');
+      ativarDicas(cont);
+    };
+    cont.innerHTML = `<div class="abas" role="tablist">${DIMENSOES.map(d => `<button class="aba" role="tab" data-dim="${d.k}">${d.rot}</button>`).join('')}</div><div class="corpo" role="tabpanel"></div>${legendaHTML()}`;
+    cont.querySelectorAll('.aba').forEach(b => b.addEventListener('click', () => { atual = b.dataset.dim; desenhar(); }));
+    desenhar();
+  }
+  function tabelaCursos(cursos, cont, opcoes = {}) {
+    let ordem = opcoes.ordem || 'nome', dir = ordem === 'nome' ? 1 : -1;
+    const valor = (c, k) => {
+      const r = R('curso', c.sk);
+      if (k === 'nome') return nomeCurso(c);
+      if (!r || r.suprimido) return null;
+      return k === 'ingressantes' ? r.ingressantes : k === 'mediana' ? r.mediana_semestres_ate_formar : r[k];
+    };
+    const colunas = [['nome', 'Curso'], ['ingressantes', 'Calouros 2010–16'], ['taxa_conclusao', 'Colaram grau'], ['taxa_evasao', 'Deixaram a UnB'], ['mediana', 'Semestres até o diploma']];
+    const desenhar = () => {
+      const lista = [...cursos].sort((a, b) => {
+        const va = valor(a, ordem), vb = valor(b, ordem);
+        if (va == null && vb == null) return 0; if (va == null) return 1; if (vb == null) return -1;
+        return (typeof va === 'string' ? va.localeCompare(vb, 'pt-BR') : va - vb) * dir;
+      });
+      cont.innerHTML = `<div class="tabela-wrap"><table><thead><tr>${colunas.map(([k, rot]) =>
+        `<th class="${k === 'nome' ? '' : 'num'}" aria-sort="${ordem === k ? (dir > 0 ? 'ascending' : 'descending') : 'none'}"><button data-k="${k}">${rot}</button></th>`).join('')}<th>De cada 100 calouros</th></tr></thead><tbody>${
+        lista.map(c => {
+          const r = R('curso', c.sk), ok = r && !r.suprimido;
+          return `<tr data-slug="${c.slug}"><td><a href="${urlCurso(c)}">${esc(nomeCurso(c))}</a><small>${esc(c.campus)}${c.turnos ? ' · ' + esc(c.turnos) : ''}${c.em_cadastro ? '' : ' · nome antigo'}</small></td>
+            <td class="num">${ok ? fmt(r.ingressantes) : '<small>menos de 10</small>'}</td><td class="num">${ok ? pct(r.taxa_conclusao) : '–'}</td><td class="num">${ok ? pct(r.taxa_evasao) : '–'}</td><td class="num">${ok ? sem(r.mediana_semestres_ate_formar) : '–'}</td>
+            <td>${ok ? `<div class="barra">${DESFECHOS.map(d => (r[d.taxa] || 0) > 0 ? `<span style="width:${r[d.taxa] * 100}%;background:${d.cor}" data-dica="<b>${esc(d.rot)}</b>: ${pct(r[d.taxa], 1)}"></span>` : '').join('')}</div>` : ''}</td></tr>`;
+        }).join('')}</tbody></table></div>`;
+      cont.querySelectorAll('th button').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; dir = ordem === k ? -dir : (k === 'nome' ? 1 : -1); ordem = k; desenhar(); }));
+      cont.querySelectorAll('tbody tr').forEach(tr => tr.addEventListener('click', e => { if (e.target.tagName !== 'A') location.hash = `#/curso/${tr.dataset.slug}`; }));
+      ativarDicas(cont);
+    };
+    desenhar();
+  }
+
+  // ================================================================ busca
+  function indiceBusca() {
+    const itens = [];
+    for (const c of D.cursos) itens.push({ tipo: 'Cursos', rot: nomeCurso(c), sub: `${c.campus}${c.em_cadastro ? '' : ' · nome antigo'}`, url: urlCurso(c), chave: semAcento(`${c.nome} ${c.campus} ${c.area || ''}`), peso: c.vinculos });
+    const unidades = new Map();
+    for (const c of D.cursos) if (c.unidade) unidades.set(c.unidade, (unidades.get(c.unidade) || 0) + 1);
+    for (const [u, n] of unidades) itens.push({ tipo: 'Departamentos e faculdades', rot: titulo(u), sub: `${n} curso${n > 1 ? 's' : ''}`, url: `#/unidade/${encodeURIComponent(u)}`, chave: semAcento(u), peso: n * 1000 });
+    for (const cp of CAMPI) {
+      const n = D.cursos.filter(c => c.campus === cp).length;
+      itens.push({ tipo: 'Campi', rot: `Campus ${cp}`, sub: `${n} cursos`, url: `#/campus/${encodeURIComponent(cp)}`, chave: semAcento(`campus ${cp}`), peso: 1e9 });
+    }
+    return itens;
+  }
+  function ligarBusca(raiz) {
+    const input = raiz.querySelector('input');
+    const lista = document.createElement('ul');
+    lista.className = 'sugestoes'; lista.hidden = true; lista.setAttribute('role', 'listbox');
+    lista.id = `sug-${Math.random().toString(36).slice(2, 8)}`;
+    raiz.appendChild(lista);
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-controls', lista.id); input.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-autocomplete', 'list');
+    let resultados = [], sel = -1;
+    const fechar = () => { lista.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+    const ir = item => { fechar(); input.value = ''; input.blur(); location.hash = item.url; };
+    const mostrar = () => {
+      const termos = semAcento(input.value).split(/\s+/).filter(Boolean);
+      if (!termos.length) { fechar(); return; }
+      const grupos = ['Campi', 'Departamentos e faculdades', 'Cursos'];
+      resultados = D.indice.filter(i => termos.every(t => i.chave.includes(t)))
+        .sort((a, b) => (b.chave.startsWith(termos[0]) - a.chave.startsWith(termos[0])) || b.peso - a.peso).slice(0, 10)
+        .sort((a, b) => grupos.indexOf(a.tipo) - grupos.indexOf(b.tipo));
+      sel = resultados.length ? 0 : -1;
+      let html = '', ultimo = '';
+      resultados.forEach((r, i) => {
+        if (r.tipo !== ultimo) { html += `<li class="grupo" role="presentation">${r.tipo}</li>`; ultimo = r.tipo; }
+        html += `<li role="option" id="${lista.id}-${i}" data-i="${i}" aria-selected="${i === sel}"><span>${esc(r.rot)}</span><small>${esc(r.sub)}</small></li>`;
+      });
+      lista.innerHTML = html || '<li class="nada">Nada encontrado. Tente parte do nome, como "engenharia" ou "letras".</li>';
+      lista.hidden = false; input.setAttribute('aria-expanded', 'true');
+      input.setAttribute('aria-activedescendant', sel >= 0 ? `${lista.id}-${sel}` : '');
+      lista.querySelectorAll('li[role="option"]').forEach(li => li.addEventListener('mousedown', e => { e.preventDefault(); ir(resultados[+li.dataset.i]); }));
+    };
+    input.addEventListener('input', mostrar);
+    input.addEventListener('focus', () => input.value && mostrar());
+    input.addEventListener('blur', () => setTimeout(fechar, 120));
+    input.addEventListener('keydown', e => {
+      if (lista.hidden && e.key !== 'Enter') return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); if (!resultados.length) return;
+        sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + resultados.length) % resultados.length;
+        lista.querySelectorAll('li[role="option"]').forEach(li => li.setAttribute('aria-selected', +li.dataset.i === sel));
+        input.setAttribute('aria-activedescendant', `${lista.id}-${sel}`);
+        lista.querySelector(`[data-i="${sel}"]`)?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') { if (sel >= 0 && resultados[sel]) { e.preventDefault(); ir(resultados[sel]); } }
+      else if (e.key === 'Escape') fechar();
+    });
+  }
+  const buscaGrande = (ph = 'Digite um curso, departamento ou campus') => `<div class="busca grande" data-busca><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="m21 21-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"/></svg><input type="search" placeholder="${ph}" aria-label="Buscar curso, departamento ou campus" autocomplete="off"></div>`;
+  const chipsEscopo = (id, atual) => `<div class="chips" id="${id}" role="group" aria-label="Escolher a UnB ou um campus">${[['unb', 'unb', 'UnB inteira'], ...CAMPI.map(c => ['campus', c, c])].map(([e, v, rot]) => `<button class="chip" data-e="${e}" data-v="${esc(v)}" aria-pressed="${v === atual}">${esc(rot)}</button>`).join('')}</div>`;
+  function ligarChips(cont, aoEscolher) {
+    cont.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+      cont.querySelectorAll('.chip').forEach(o => o.setAttribute('aria-pressed', o === b));
+      aoEscolher(b.dataset.e, b.dataset.v, b.textContent);
+    }));
+  }
+
+  // ================================================================ a história (início)
+  function telaInicio() {
+    const m = D.dados.meta, unb = R('unb', 'unb');
+    const qtd = cem(unb);
+    const grupos = categorias('unb', 'unb', 'grupo_cota').filter(r => !r.suprimido && r.categoria !== 'Não informado');
+    const ampla = grupos.find(r => r.categoria === 'Ampla concorrência');
+    const cotistas = somaLinhas(grupos.filter(r => r.categoria !== 'Ampla concorrência'));
+    if (cotistas) cotistas.categoria = 'Todos os cotistas';
+    // ampla, todos os cotistas somados e, depois, cada grupo de cota
+    const cotas = [ampla, cotistas, ...grupos.filter(r => r.categoria !== 'Ampla concorrência')].filter(Boolean);
+    const cada = r => Math.round(r.taxa_conclusao * 100);
+    const exemplos = ['ENGENHARIA DE SOFTWARE', 'MEDICINA', 'DIREITO', 'PEDAGOGIA'].map(n => D.cursos.find(c => c.nome === n)).filter(Boolean);
+    app.innerHTML = `
+    <section class="cena hero" id="h0">
+      <div class="miolo duas">
+        <div>
+          <p class="selo-topo entra"><i></i>${fmt(m.vinculos)} trajetórias reais · quem entrou de ${m.primeira_coorte} a ${m.ultima_coorte} · Dados Abertos da UnB</p>
+          <h1 class="titulo entra d1">Cem calouros entram na UnB. <span>Quantos saem de canudo na mão?</span></h1>
+          <p class="lead entra d2">E quanto tempo leva? Quem fica pelo caminho? Cotistas se formam como os outros? Siga uma turma de 100 calouros, com números reais, do primeiro dia ao diploma. Ou vá direto ao seu curso.</p>
+          <div class="entra d2">${buscaGrande()}</div>
+          <div class="exemplos entra d3"><span>Por exemplo:</span>${exemplos.map(c => `<a href="${urlCurso(c)}">${esc(nomeCurso(c))}</a>`).join('')}<a href="#/campus/Gama">Campus Gama</a></div>
+          <a class="descer entra d3" href="#h1">Seguir a turma de 100
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+        </div>
+        <div class="festa" aria-hidden="true">
+          <svg viewBox="0 0 520 460">
+            <path class="traco" d="M40 420 V230 L260 120 L480 230 V420 M90 420 V260 M150 420 V260 M210 420 V260 M310 420 V260 M370 420 V260 M430 420 V260 M60 250 H460 M20 420 H500 M230 420 v-70 h60 v70"/>
+            ${[[70, 60, '#FFC145', 58], [180, 20, '#1BA58D', 70], [300, 50, '#8B74F0', 54], [410, 10, '#4C8DFF', 66], [120, 130, '#E8603C', 46], [360, 120, '#FFC145', 50]].map(([x, y, c, t]) => `<g class="voa"><use href="#i-capelo" x="${x}" y="${y}" width="${t}" height="${t}" fill="${c}"/></g>`).join('')}
+            <use href="#i-canudo" x="190" y="300" width="140" height="70" fill="#F4F6FB"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="cena clara" id="h1">
+      <div class="miolo duas">
+        <div>
+          <p class="marca entra"><b>1</b>O primeiro dia</p>
+          <h2 class="titulo entra d1">Pense numa turma de 100 calouros</h2>
+          <div class="passos">
+            <div class="passo entra d2"><span class="ic">${icone('i-aluno', '#8C9AB8', 28)}</span><p><strong>Cem pessoas entram</strong>De todos os cursos e campi, na proporção real de quem entrou na UnB entre ${m.primeira_coorte} e ${m.ultima_coorte_madura}.</p></div>
+            <div class="passo entra d2"><span class="ic">${icone('i-livro', 'var(--c-matric)', 28)}</span><p><strong>Acompanhamos por oito anos ou mais</strong>Tempo de sobra para quem atrasou, trancou ou mudou de curso.</p></div>
+            <div class="passo entra d3"><span class="ic">${icone('i-capelo', 'var(--c-formado)', 28)}</span><p><strong>E vemos onde cada um foi parar</strong>Diploma, outro curso, ainda estudando, ou fora da UnB.</p></div>
+          </div>
+        </div>
+        <div class="entra d1">${turmaSVG('turma-1', 'Uma turma de 100 calouros')}</div>
+      </div>
+    </section>
+
+    <section class="cena" id="h2">
+      <div class="miolo duas">
+        <div>
+          <p class="marca entra"><b>2</b>Oito anos depois</p>
+          <h2 class="titulo entra d1">${qtd[0]} colaram grau. <span>${qtd[3]} deixaram a UnB.</span></h2>
+          <p class="lead entra d2">Cada calouro virou o que aconteceu com ele. Escolha a UnB inteira ou um campus e veja a turma mudar.</p>
+          <div class="entra d2">${chipsEscopo('chips-turma', 'unb')}</div>
+          <div class="entra d3" id="placar-2">${placarHTML()}</div>
+        </div>
+        <div class="entra d1">${turmaSVG('turma-2', 'A turma de 100, oito anos depois')}</div>
+      </div>
+      <div class="miolo"><p class="frase entra d3" id="frase-2"></p></div>
+    </section>
+
+    <section class="cena clara tempo" id="h3">
+      <div class="miolo">
+        <p class="marca entra"><b>3</b>A espera pelo diploma</p>
+        <h2 class="titulo entra d1">Quem se forma, raramente se forma no tempo previsto</h2>
+        <p class="lead entra d2">Cada coluna é a parte dos formados que pegou o canudo naquele semestre. Arraste o controle e veja quantos já tinham se formado até ali.</p>
+        <div class="entra d2">${chipsEscopo('chips-tempo', 'unb')}</div>
+        <div class="entra d3" id="tempo-3"></div>
+        <p class="frase entra d3" id="frase-3"></p>
+      </div>
+    </section>
+
+    <section class="cena" id="h4">
+      <div class="miolo">
+        <p class="marca entra"><b>4</b>Ano a ano</p>
+        <h2 class="titulo entra d1">Cada turma de calouros, até hoje</h2>
+        <p class="lead entra d2">Para quem entrou em cada ano, a parte que já tinha colado grau, deixado a UnB ou que ainda estudava em ${dataLonga(m.retrato_em)}. As turmas recentes ainda estão no meio do caminho.</p>
+        <div class="entra d2">${chipsEscopo('chips-coortes', 'unb')}</div>
+        <div class="grafico entra d3" id="g-coortes"></div>
+      </div>
+    </section>
+
+    <section class="cena clara" id="h5">
+      <div class="miolo">
+        <p class="marca entra"><b>5</b>Cotas</p>
+        <h2 class="titulo entra d1">${cotistas && ampla ? `Entre os cotistas, <span>${cada(cotistas)} em cada 100</span> colaram grau. Na ampla concorrência, ${cada(ampla)}.` : 'Cotistas e ampla concorrência'}</h2>
+        <p class="lead entra d2">Cada fileira tem 10 capelos, e a parte colorida mostra quanto do grupo colou grau. "Todos os cotistas" soma todas as modalidades de cota; abaixo, cada uma separada.</p>
+        <div class="chips entra d2" id="chips-cotas" role="group" aria-label="Escolher o que mostrar">
+          <button class="chip" data-m="formado" aria-pressed="true">Quem colou grau</button>
+          <button class="chip" data-m="evasao" aria-pressed="false">Quem deixou a UnB</button>
+        </div>
+        <div class="capelos entra d3" id="capelos-5"></div>
+        ${cotistas && ampla ? `<p class="frase entra d3">${(() => { const dif = Math.round((cotistas.taxa_conclusao - ampla.taxa_conclusao) * 100); return dif === 0 ? 'Cotistas e ampla concorrência colam grau na mesma proporção' : `A diferença é de <em>${Math.abs(dif)} ponto${Math.abs(dif) > 1 ? 's' : ''}</em> ${dif > 0 ? 'a favor dos cotistas' : 'a favor da ampla concorrência'}`; })()}. Entre os cotistas, ${pct(cotistas.taxa_ainda_matriculados)} ainda estudavam; na ampla concorrência, ${pct(ampla.taxa_ainda_matriculados)}.</p>` : ''}
+        <p class="nota">Comparação descritiva. As modalidades têm idades diferentes: a cota racial da UnB existe desde 2004, e a Lei de Cotas (escola pública, com renda e raça), desde 2013, então seus cotistas estão nas turmas mais recentes do recorte. Cursos diferentes também têm proporções diferentes de cotistas. Em cada curso dá para comparar dentro dele.</p>
+      </div>
+    </section>
+
+    <section class="cena" id="h6">
+      <div class="miolo">
+        <p class="marca entra"><b>6</b>Curso a curso</p>
+        <h2 class="titulo entra d1">Onde mais se cola grau, e onde mais se desiste</h2>
+        <p class="lead entra d2">Cursos com pelo menos 300 calouros nas turmas encerradas. Clique para ver a história completa de cada um.</p>
+        <div class="chips entra d2" id="chips-ranking" role="group" aria-label="Escolher o ranking">
+          <button class="chip" data-k="mais" aria-pressed="true">Mais colam grau</button>
+          <button class="chip" data-k="saem" aria-pressed="false">Mais deixam a UnB</button>
+          <button class="chip" data-k="rapidos" aria-pressed="false">Diploma mais rápido</button>
+          <button class="chip" data-k="lentos" aria-pressed="false">Diploma mais demorado</button>
+        </div>
+        <ol class="ranking entra d3" id="ranking-6"></ol>
+      </div>
+    </section>
+
+    ${(D.dados.inep_panorama || []).length ? `<section class="cena clara" id="h7">
+      <div class="miolo">
+        <p class="marca entra"><b>7</b>Fora da UnB</p>
+        <h2 class="titulo entra d1" id="tit-7"></h2>
+        <p class="lead entra d2">O Inep acompanha quem entrou em 2015 e em 2016 em todas as faculdades e universidades do país, até o fim do prazo de cada curso. Comparamos com a mesma régua: cursos presenciais de bacharelado e licenciatura.</p>
+        <div class="chips entra d2" id="chips-inep" role="group" aria-label="Escolher o que comparar">
+          <button class="chip" data-m="conclusao" aria-pressed="true">Quem concluiu</button>
+          <button class="chip" data-m="prazo" aria-pressed="false">Quem concluiu no prazo</button>
+          <button class="chip" data-m="desistencia" aria-pressed="false">Quem desistiu</button>
+        </div>
+        <div class="seletor entra d2">
+          <label>Calouros de <select id="sel-coorte">${[...new Set(D.dados.inep_panorama.map(l => l.ano_ingresso))].sort((a, b) => b - a).map(a => `<option>${a}</option>`).join('')}</select></label>
+          <label>Área <select id="sel-area">${[...new Set(D.dados.inep_panorama.map(l => l.area))].sort((a, b) => a === 'Todas as áreas' ? -1 : b === 'Todas as áreas' ? 1 : a.localeCompare(b, 'pt-BR')).map(a => `<option>${esc(a)}</option>`).join('')}</select></label>
+        </div>
+        <div class="capelos entra d3" id="capelos-7"></div>
+        <p class="frase entra d3" id="frase-7"></p>
+        <p class="nota" id="nota-7"></p>
+      </div>
+    </section>` : ''}
+
+    <section class="cena media" id="h8">
+      <div class="miolo">
+        <p class="marca entra"><b>8</b>Quatro campi</p>
+        <h2 class="titulo entra d1">Uma universidade, quatro histórias</h2>
+        <div class="cartoes entra d2">${CAMPI.map(cp => {
+          const r = R('campus', cp), n = D.cursos.filter(c => c.campus === cp).length;
+          return `<a class="cartao" href="#/campus/${encodeURIComponent(cp)}">
+            <svg class="predio" viewBox="0 0 200 70" aria-hidden="true"><path d="M10 66V30l45-20 45 20v36M100 40h90v26M10 66h180M30 66V36M50 66V36M70 66V36M120 66V48M150 66V48M170 66V48" fill="none" stroke="var(--energ)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+            <strong>${cp}</strong>
+            <span class="mini"><span>${n} cursos</span><span>${fmt(r?.ingressantes)} calouros</span></span>
+            ${r && !r.suprimido ? `<div class="barra">${DESFECHOS.map(d => (r[d.taxa] || 0) > 0 ? `<span style="width:${r[d.taxa] * 100}%;background:${d.cor}" data-dica="<b>${esc(d.rot)}</b>: ${pct(r[d.taxa], 1)}"></span>` : '').join('')}</div>
+            <span class="mini"><span>${icone('i-capelo', 'var(--c-formado)', 16)} <b>${pct(r.taxa_conclusao)}</b></span><span>${icone('i-porta', 'var(--c-evasao)', 16)} <b>${pct(r.taxa_evasao)}</b></span><span>${icone('i-canudo', 'var(--c-matric)', 22)} <b>${sem(r.mediana_semestres_ate_formar)}</b> sem.</span></span>` : ''}
+          </a>`; }).join('')}</div>
+        ${legendaHTML()}
+      </div>
+    </section>
+
+    <section class="cena clara" id="h9">
+      <div class="miolo">
+        <p class="marca entra"><b>9</b>Agora é com você</p>
+        <h2 class="titulo entra d1">Qual é a história do <span>seu</span> curso?</h2>
+        <p class="lead entra d2">Todos os ${D.cursos.length} cursos, por campus e departamento, com a turma de 100, o tempo até o diploma e o recorte por cota, forma de ingresso e perfil.</p>
+        <div class="entra d2" style="max-width:640px;margin-top:28px">${buscaGrande('Ex.: medicina, letras, Ceilândia...')}</div>
+        <div class="exemplos entra d3"><a href="#/explorar">Ver a lista de todos os cursos →</a></div>
+        <a class="destaque-fcte entra d3" href="fcte.html">
+          <div><p class="marca" style="color:var(--texto-claro-2)"><b>★</b>Outra história</p>
+            <h3>Quantos lugares a UnB guarda para cada engenharia do Gama?</h3>
+            <p>De 2022 a 2026, Software multiplicou por sete os lugares reservados nas matérias obrigatórias; as outras quatro engenharias encolheram. Uma história em sete cenas.</p>
+            <span class="ir">Ver a história das reservas →</span></div>
+          <svg viewBox="0 0 200 150" aria-hidden="true"><g fill="none" stroke="#FFC145" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 140V60l50-30 50 30v80M110 80h80v60M10 140h180"/></g>
+            ${[0, 1, 2, 3, 4].map(i => `<g transform="translate(${28 + i * 30} ${112 - i * 10})" fill="${['#4C8DFF', '#9B7BFF', '#FF7A59', '#2BC4A9', '#FFC145'][i]}"><rect x="2" y="0" width="12" height="9" rx="2"/><rect x="0" y="9" width="16" height="4" rx="1.5"/><rect x="2" y="13" width="2.4" height="8"/><rect x="11.6" y="13" width="2.4" height="8"/></g>`).join('')}</svg>
+        </a>
+      </div>
+    </section>`;
+
+    // ---- interações e animações de cada cena
+    const t1 = app.querySelector('#turma-1'), t2 = app.querySelector('#turma-2');
+    const placar = app.querySelector('#placar-2'), frase2 = app.querySelector('#frase-2');
+    const mostrarTurma = (e, v, rot) => {
+      const r = R(e, v), q = cem(r);
+      destinoTurma(t2, r, placar);
+      frase2.innerHTML = `${e === 'unb' ? 'Na UnB' : `No campus ${esc(rot)}`}, de cada 100 calouros, <em>${q[0]} colaram grau</em>, ${q[3]} deixaram a universidade e ${q[2]} trocaram de curso${q[1] ? `; ${q[1]} ainda estudam` : ''}.`;
+    };
+    ligarChips(app.querySelector('#chips-turma'), mostrarTurma);
+
+    const contTempo = app.querySelector('#tempo-3'), frase3 = app.querySelector('#frase-3');
+    const mostrarTempo = (e, v, rot) => {
+      const tb = tempoBloco(contTempo, e, v, e === 'unb' ? '' : `no campus ${rot}`);
+      if (tb) {
+        tb.crescer();
+        const l10 = tb.linhas.find(l => l.semestres === 10);
+        frase3.innerHTML = `${e === 'unb' ? 'Na UnB' : `No campus ${esc(rot)}`}, só <em>${Math.round(l10.parcela_ate * 100)} em cada 100 formados</em> pegaram o diploma em até 10 semestres. Metade levou ${tb.mediana} semestres ou mais.`;
+      }
+    };
+    ligarChips(app.querySelector('#chips-tempo'), mostrarTempo);
+
+    ligarChips(app.querySelector('#chips-coortes'), (e, v) => graficoCoortes(app.querySelector('#g-coortes'), e, v));
+
+    const contCapelos = app.querySelector('#capelos-5');
+    const mostrarCapelos = metrica => { contCapelos.innerHTML = capelosHTML(cotas, metrica); encherCapelos(contCapelos); };
+    app.querySelectorAll('#chips-cotas .chip').forEach(b => b.addEventListener('click', () => {
+      app.querySelectorAll('#chips-cotas .chip').forEach(o => o.setAttribute('aria-pressed', o === b)); mostrarCapelos(b.dataset.m);
+    }));
+
+    const elegiveis = D.cursos.map(c => ({ c, r: R('curso', c.sk) })).filter(({ c, r }) => c.em_cadastro && r && !r.suprimido && r.base >= 300);
+    const RANK = {
+      mais: { ord: (a, b) => b.r.taxa_conclusao - a.r.taxa_conclusao, v: x => x.r.taxa_conclusao, txt: x => pct(x.r.taxa_conclusao), cor: 'var(--c-formado)' },
+      saem: { ord: (a, b) => b.r.taxa_evasao - a.r.taxa_evasao, v: x => x.r.taxa_evasao, txt: x => pct(x.r.taxa_evasao), cor: 'var(--c-evasao)' },
+      rapidos: { filtro: x => x.r.mediana_semestres_ate_formar != null, ord: (a, b) => a.r.mediana_semestres_ate_formar - b.r.mediana_semestres_ate_formar || b.r.taxa_conclusao - a.r.taxa_conclusao, v: x => x.r.mediana_semestres_ate_formar / 20, txt: x => `${sem(x.r.mediana_semestres_ate_formar)} sem.`, cor: 'var(--c-matric)' },
+      lentos: { filtro: x => x.r.mediana_semestres_ate_formar != null, ord: (a, b) => b.r.mediana_semestres_ate_formar - a.r.mediana_semestres_ate_formar || a.r.taxa_conclusao - b.r.taxa_conclusao, v: x => x.r.mediana_semestres_ate_formar / 20, txt: x => `${sem(x.r.mediana_semestres_ate_formar)} sem.`, cor: 'var(--c-matric)' },
+    };
+    const contRank = app.querySelector('#ranking-6');
+    const mostrarRanking = k => {
+      const cfg = RANK[k];
+      const lista = elegiveis.filter(cfg.filtro || (() => true)).sort(cfg.ord).slice(0, 8);
+      contRank.innerHTML = lista.map(x => `<li data-slug="${x.c.slug}" tabindex="0" role="link" aria-label="${esc(nomeCurso(x.c))}, ${x.c.campus}: ${cfg.txt(x)}"><span class="nm">${esc(nomeCurso(x.c))}<small>${esc(x.c.campus)} · ${fmt(x.r.base)} calouros</small></span><span class="tr"><span data-w="${Math.min(1, cfg.v(x)) * 100}" style="background:${cfg.cor}"></span></span><span class="v">${cfg.txt(x)}</span></li>`).join('');
+      contRank.querySelectorAll('li').forEach(li => {
+        const ir = () => { location.hash = `#/curso/${li.dataset.slug}`; };
+        li.addEventListener('click', ir); li.addEventListener('keydown', e => { if (e.key === 'Enter') ir(); });
+      });
+      requestAnimationFrame(() => contRank.querySelectorAll('.tr span').forEach((s, i) => setTimeout(() => { s.style.width = `${s.dataset.w}%`; }, reduz ? 0 : i * 60)));
+    };
+    app.querySelectorAll('#chips-ranking .chip').forEach(b => b.addEventListener('click', () => {
+      app.querySelectorAll('#chips-ranking .chip').forEach(o => o.setAttribute('aria-pressed', o === b)); mostrarRanking(b.dataset.k);
+    }));
+
+    const contInep = app.querySelector('#capelos-7');
+    let metricaInep = 'conclusao';
+    const mostrarInep = () => {
+      if (!contInep) return;
+      const coorte = +app.querySelector('#sel-coorte').value, area = app.querySelector('#sel-area').value;
+      const lista = D.dados.inep_panorama.filter(l => l.ano_ingresso === coorte && l.area === area).sort((a, b) => a.ordem - b.ordem);
+      contInep.innerHTML = fileirasInep(lista, metricaInep, 'inep-h');
+      encherCapelos(contInep);
+      const [u, f, b] = ['UnB', 'Federais (sem a UnB)', 'Brasil (sem a UnB)'].map(g => lista.find(l => l.grupo === g));
+      const m = METRICAS_INEP[metricaInep], cada = l => l && l[m.campo] != null ? Math.round(l[m.campo] * 100) : null;
+      const tit = app.querySelector('#tit-7'), lt = D.dados.inep_panorama.filter(l => l.ano_ingresso === coorte && l.area === 'Todas as áreas');
+      const tu = lt.find(l => l.grupo === 'UnB'), tf = lt.find(l => l.grupo.startsWith('Federais')), tb = lt.find(l => l.grupo.startsWith('Brasil'));
+      tit.innerHTML = `A UnB forma <span>${Math.round(tu.taxa_conclusao * 100)} em cada 100</span> calouros. As federais, ${Math.round(tf.taxa_conclusao * 100)}. O Brasil, ${Math.round(tb.taxa_conclusao * 100)}.`;
+      app.querySelector('#frase-7').innerHTML = u ? `Dos calouros de ${coorte}${area === 'Todas as áreas' ? '' : ` em ${esc(area.toLowerCase())}`}, <em>${cada(u)} em cada 100 ${m.txt}</em> na UnB${f ? `, ${cada(f)} nas outras federais` : ''}${b ? ` e ${cada(b)} no país` : ''}.` : 'A UnB não tem cursos nesta área.';
+      const nossa = (D.coortes.get('unb|unb') || []).find(l => l.ano_ingresso === coorte);
+      const confere = nossa && Math.abs(nossa.taxa_conclusao - tu.taxa_conclusao) < 0.02;
+      app.querySelector('#nota-7').innerHTML = `Fonte: Inep, Indicadores de Trajetória da Educação Superior. Taxas ponderadas pelos calouros de cada curso. Para o Inep, "desistência" inclui quem trocou de curso dentro da mesma instituição, e o acompanhamento vai até o prazo máximo do curso.${confere ? ` A régua confere: na coorte ${coorte}, a UnB formou ${pct(tu.taxa_conclusao, 1)} pelo Inep e ${pct(nossa.taxa_conclusao, 1)} pelos dados da própria UnB.` : ''}`;
+    };
+    if (contInep) {
+      app.querySelectorAll('#chips-inep .chip').forEach(bt => bt.addEventListener('click', () => {
+        app.querySelectorAll('#chips-inep .chip').forEach(o => o.setAttribute('aria-pressed', o === bt)); metricaInep = bt.dataset.m; mostrarInep();
+      }));
+      app.querySelectorAll('#sel-coorte, #sel-area').forEach(el => el.addEventListener('change', mostrarInep));
+    }
+
+    acoes = {
+      h7: () => mostrarInep(),
+      h1: () => chegarTurma(t1),
+      h2: () => { chegarTurma(t2); setTimeout(() => mostrarTurma('unb', 'unb', 'UnB inteira'), reduz ? 0 : 900); },
+      h3: () => mostrarTempo('unb', 'unb', 'UnB inteira'),
+      h4: () => graficoCoortes(app.querySelector('#g-coortes'), 'unb', 'unb'),
+      h5: () => mostrarCapelos('formado'),
+      h6: () => mostrarRanking('mais'),
+    };
+    app.querySelectorAll('[data-busca]').forEach(ligarBusca);
+    ativarDicas(app);
+    app.querySelector('#h0').classList.add('visivel');
+    prepararCenas();
+  }
+
+  // ================================================================ página de um curso
+  function telaCurso(slug) {
+    const c = D.porSlug.get(slug);
+    if (!c) return telaNaoEncontrada();
+    const r = R('curso', c.sk), rc = R('campus', c.campus), ru = R('unb', 'unb'), m = D.dados.meta;
+    const ok = r && !r.suprimido, q = ok ? cem(r) : null;
+    const inepCurso = (D.dados.inep || []).filter(l => l.curso_sk === c.sk);
+    const avisos = c.em_cadastro ? [] : ['<b>Nome antigo.</b> Este curso não está no cadastro atual da UnB: é um nome ou habilitação que só aparece no sistema acadêmico antigo (SIGRA). Pode ter sido renomeado ou reorganizado.'];
+    app.innerHTML = `
+    <section class="cena hero curta" id="c0">
+      <div class="miolo duas">
+        <div>
+          <nav class="migalhas" aria-label="Você está em"><a href="#/">Início</a>›<a href="#/campus/${encodeURIComponent(c.campus)}">Campus ${esc(c.campus)}</a>›${c.unidade ? `<a href="#/unidade/${encodeURIComponent(c.unidade)}">${esc(titulo(c.unidade))}</a>›` : ''}<span>${esc(nomeCurso(c))}</span></nav>
+          <h1 class="titulo entra">${esc(nomeCurso(c))}</h1>
+          ${ok ? `<p class="lead entra d1">De cada 100 calouros que entraram de ${m.primeira_coorte} a ${m.ultima_coorte_madura}, <b style="color:var(--texto-claro)">${q[0]} colaram grau</b> e ${q[3]} deixaram a UnB${r.mediana_semestres_ate_formar != null ? `. O diploma levou ${sem(r.mediana_semestres_ate_formar)} semestres, na mediana` : ''}.</p>` : `<p class="lead entra d1">Este curso teve menos de 10 calouros nas turmas encerradas: os números não são exibidos, para proteger as pessoas.</p>`}
+          <div class="etiquetas entra d2">
+            <a href="#/campus/${encodeURIComponent(c.campus)}">Campus ${esc(c.campus)}</a>
+            ${c.unidade ? `<a href="#/unidade/${encodeURIComponent(c.unidade)}">${esc(titulo(c.unidade))}</a>` : ''}
+            ${c.grau ? `<span>${esc(c.grau)}</span>` : ''}${c.turnos ? `<span>${esc(c.turnos)}</span>` : ''}${c.modalidade ? `<span>${esc(c.modalidade)}</span>` : ''}
+            <span>Ingressos de ${c.primeiro_ingresso} a ${c.ultimo_ingresso}</span>
+          </div>
+          ${avisos.map(a => `<p class="aviso">${a}</p>`).join('')}
+          ${ok ? `<div class="entra d3" id="placar-c">${placarHTML()}</div>` : ''}
+        </div>
+        ${ok ? `<div class="entra d1">${turmaSVG('turma-c', `A turma de 100 de ${nomeCurso(c)}`)}</div>` : ''}
+      </div>
+    </section>
+    <section class="cena clara curta" id="c1">
+      <div class="miolo">
+        <p class="marca entra"><b>1</b>Comparado com quem está perto</p>
+        <h2 class="titulo entra d1">O curso, o campus e a UnB</h2>
+        ${tiles(r, ru, 'UnB')}
+        <div class="pilhas">
+          ${pilhaHTML(r, esc(nomeCurso(c)), ok ? `${fmt(r.ingressantes)} calouros` : '')}
+          ${pilhaHTML(rc, `Campus ${esc(c.campus)}`, 'todos os cursos do campus')}
+          ${pilhaHTML(ru, 'UnB', 'todos os cursos')}
+        </div>
+        ${legendaHTML()}
+        <p class="nota">Turmas que entraram de ${m.primeira_coorte} a ${m.ultima_coorte_madura}, com pelo menos oito anos de UnB em ${dataLonga(m.retrato_em)}. "Deixaram a UnB" não inclui quem trocou de curso dentro dela.</p>
+      </div>
+    </section>
+    <section class="cena clara curta tempo" id="c2">
+      <div class="miolo">
+        <p class="marca entra"><b>2</b>A espera pelo diploma</p>
+        <h2 class="titulo entra d1">Quanto tempo levou para colar grau</h2>
+        <div class="entra d2" id="tempo-c"></div>
+      </div>
+    </section>
+    <section class="cena curta" id="c3">
+      <div class="miolo">
+        <p class="marca entra"><b>3</b>Ano a ano</p>
+        <h2 class="titulo entra d1">Cada turma de calouros</h2>
+        <p class="lead entra d2">Situação em ${dataLonga(m.retrato_em)} de quem entrou em cada ano. Só aparecem os anos com pelo menos 10 calouros.</p>
+        <div class="grafico entra d3" id="g-coortes"></div>
+      </div>
+    </section>
+    <section class="cena clara curta" id="c4">
+      <div class="miolo">
+        <p class="marca entra"><b>4</b>Quem cola grau e quem sai</p>
+        <h2 class="titulo entra d1">Por cota, forma de ingresso e perfil</h2>
+        <div id="recortes" class="entra d2"></div>
+      </div>
+    </section>
+    ${inepCurso.length ? `<section class="cena curta" id="c5">
+      <div class="miolo">
+        <p class="marca entra"><b>5</b>Fora da UnB</p>
+        <h2 class="titulo entra d1">E o mesmo curso nas outras universidades?</h2>
+        <p class="lead entra d2">Pelo Inep, que acompanha os calouros de 2015 e 2016 de todo o país até o fim do prazo do curso. "Mesmo curso" é o mesmo curso na classificação do Inep (${esc(inepCurso[0].curso_cine)}), com o mesmo grau e modalidade.</p>
+        <div class="chips entra d2" id="chips-inep-c" role="group" aria-label="Escolher o que comparar">
+          <button class="chip" data-m="conclusao" aria-pressed="true">Quem concluiu</button>
+          <button class="chip" data-m="prazo" aria-pressed="false">Quem concluiu no prazo</button>
+          <button class="chip" data-m="desistencia" aria-pressed="false">Quem desistiu</button>
+        </div>
+        <div class="seletor entra d2"><label>Calouros de <select id="sel-coorte-c">${[...new Set(inepCurso.map(l => l.ano_ingresso))].sort((a, b) => b - a).map(a => `<option>${a}</option>`).join('')}</select></label></div>
+        <div class="capelos entra d3" id="capelos-c"></div>
+        <p class="frase entra d3" id="frase-c"></p>
+        <p class="nota">Taxas ponderadas pelos calouros de cada curso. Para o Inep, "desistência" inclui trocar de curso na mesma instituição. Grupos com menos de 3 cursos não aparecem.</p>
+      </div>
+    </section>` : ''}`;
+    const turma = app.querySelector('#turma-c');
+    acoes = {
+      c0: () => { if (turma) { chegarTurma(turma); setTimeout(() => destinoTurma(turma, r, app.querySelector('#placar-c')), reduz ? 0 : 900); } },
+      c2: () => { const t = tempoBloco(app.querySelector('#tempo-c'), 'curso', c.sk, ''); t?.crescer(); },
+      c3: () => graficoCoortes(app.querySelector('#g-coortes'), 'curso', c.sk),
+      c5: () => mostrarInepCurso(),
+    };
+    let metricaC = 'conclusao';
+    function mostrarInepCurso() {
+      const cont = app.querySelector('#capelos-c');
+      if (!cont) return;
+      const coorte = +app.querySelector('#sel-coorte-c').value;
+      const lista = inepCurso.filter(l => l.ano_ingresso === coorte).sort((a, b) => a.ordem - b.ordem);
+      cont.innerHTML = fileirasInep(lista, metricaC, 'inep-c');
+      encherCapelos(cont);
+      const m = METRICAS_INEP[metricaC], cada = l => l && l[m.campo] != null ? Math.round(l[m.campo] * 100) : null;
+      const [u, f, b] = ['UnB (Inep)', 'Federais', 'Brasil'].map(g => lista.find(l => l.grupo === g));
+      app.querySelector('#frase-c').innerHTML = u ? `Dos calouros de ${coorte}, <em>${cada(u)} em cada 100 ${m.txt}</em> na UnB${f ? `; nas outras federais, ${cada(f)}` : ''}${b ? `; no país, ${cada(b)}` : ''}.` : '';
+    }
+    if (inepCurso.length) {
+      app.querySelectorAll('#chips-inep-c .chip').forEach(bt => bt.addEventListener('click', () => {
+        app.querySelectorAll('#chips-inep-c .chip').forEach(o => o.setAttribute('aria-pressed', o === bt)); metricaC = bt.dataset.m; mostrarInepCurso();
+      }));
+      app.querySelector('#sel-coorte-c').addEventListener('change', mostrarInepCurso);
+    }
+    blocoRecortes(app.querySelector('#recortes'), 'curso', c.sk);
+    ativarDicas(app);
+    prepararCenas();
+  }
+
+  // ================================================================ campus e departamento
+  function telaGrupo(tipo, valor) {
+    const cursos = D.cursos.filter(c => tipo === 'campus' ? c.campus === valor : c.unidade === valor);
+    if (!cursos.length) return telaNaoEncontrada();
+    const nome = tipo === 'campus' ? `Campus ${valor}` : titulo(valor), m = D.dados.meta;
+    const r = tipo === 'campus' ? R('campus', valor) : null, ru = R('unb', 'unb');
+    const campi = [...new Set(cursos.map(c => c.campus))];
+    // departamento: soma das contagens dos cursos já publicados (cada um com 10+ alunos)
+    const ra = r || somaCursos(cursos);
+    const q = ra && !ra.suprimido ? cem(ra) : null;
+    app.innerHTML = `
+    <section class="cena hero curta" id="g0">
+      <div class="miolo ${q ? 'duas' : ''}">
+        <div>
+          <nav class="migalhas" aria-label="Você está em"><a href="#/">Início</a>›${tipo === 'unidade' && campi.length === 1 ? `<a href="#/campus/${encodeURIComponent(campi[0])}">Campus ${esc(campi[0])}</a>›` : ''}<span>${esc(nome)}</span></nav>
+          <h1 class="titulo entra">${esc(nome)}</h1>
+          <p class="lead entra d1">${q ? `De cada 100 calouros que entraram de ${m.primeira_coorte} a ${m.ultima_coorte_madura}, <b style="color:var(--texto-claro)">${q[0]} colaram grau</b> e ${q[3]} deixaram a UnB. ` : ''}${cursos.length} curso${cursos.length > 1 ? 's' : ''} com calouros entre ${m.primeira_coorte} e ${m.ultima_coorte}.</p>
+          ${q ? `<div class="entra d2" id="placar-g">${placarHTML()}</div>` : ''}
+        </div>
+        ${q ? `<div class="entra d1">${turmaSVG('turma-g', `A turma de 100 do ${nome}`)}</div>` : ''}
+      </div>
+    </section>
+    ${!r && q ? `<section class="cena clara curta" id="g1"><div class="miolo"><p class="marca entra"><b>1</b>Comparado com a UnB</p>
+      <h2 class="titulo entra d1">O departamento em números</h2>${tiles(ra, ru, 'UnB')}
+      <div class="pilhas">${pilhaHTML(ra, esc(nome), `${fmt(ra.ingressantes)} calouros, somando os cursos`)}${pilhaHTML(ru, 'UnB', 'todos os cursos')}</div>${legendaHTML()}
+      <p class="nota">Soma dos cursos do departamento com pelo menos 10 calouros nas turmas encerradas. O tempo até o diploma aparece na página de cada curso.</p></div></section>` : ''}
+    ${r ? `<section class="cena clara curta" id="g1"><div class="miolo"><p class="marca entra"><b>1</b>Comparado com a UnB</p>
+      <h2 class="titulo entra d1">O campus em números</h2>${tiles(r, ru, 'UnB')}
+      <div class="pilhas">${pilhaHTML(r, esc(nome), `${fmt(r.ingressantes)} calouros`)}${pilhaHTML(ru, 'UnB', 'todos os cursos')}</div>${legendaHTML()}</div></section>
+      <section class="cena clara curta tempo" id="g2"><div class="miolo"><p class="marca entra"><b>2</b>A espera pelo diploma</p><h2 class="titulo entra d1">Quanto tempo levou para colar grau</h2><div class="entra d2" id="tempo-g"></div></div></section>
+      <section class="cena curta" id="g3"><div class="miolo"><p class="marca entra"><b>3</b>Ano a ano</p><h2 class="titulo entra d1">Cada turma de calouros</h2><div class="grafico entra d2" id="g-coortes"></div></div></section>` : ''}
+    <section class="cena clara curta" id="g4"><div class="miolo"><p class="marca entra"><b>${r ? 4 : q ? 2 : 1}</b>Os cursos</p><h2 class="titulo entra d1">Compare os cursos</h2>
+      <p class="lead entra d2">Turmas de ${m.primeira_coorte} a ${m.ultima_coorte_madura}. Clique no nome da coluna para ordenar e no curso para ver a história dele.</p>
+      <div id="tabela"></div>${legendaHTML()}</div></section>
+    ${r ? `<section class="cena curta" id="g5"><div class="miolo"><p class="marca entra"><b>5</b>Quem cola grau e quem sai</p><h2 class="titulo entra d1">Por cota, forma de ingresso e perfil</h2><div id="recortes"></div></div></section>` : ''}`;
+    const turma = app.querySelector('#turma-g');
+    acoes = {
+      g0: () => { if (turma) { chegarTurma(turma); setTimeout(() => destinoTurma(turma, ra, app.querySelector('#placar-g')), reduz ? 0 : 900); } },
+      g2: () => { const t = tempoBloco(app.querySelector('#tempo-g'), 'campus', valor, ''); t?.crescer(); },
+      g3: () => graficoCoortes(app.querySelector('#g-coortes'), 'campus', valor),
+    };
+    if (r) blocoRecortes(app.querySelector('#recortes'), 'campus', valor);
+    tabelaCursos(cursos, app.querySelector('#tabela'), { ordem: 'ingressantes' });
+    ativarDicas(app);
+    prepararCenas();
+  }
+
+  function telaExplorar() {
+    acoes = {};
+    app.innerHTML = `
+    <section class="cena clara curta visivel" style="padding-top:56px">
+      <div class="miolo">
+        <h1 class="titulo">Todos os cursos</h1>
+        <p class="lead">${D.cursos.length} cursos de graduação, com as turmas de ${D.dados.meta.primeira_coorte} a ${D.dados.meta.ultima_coorte_madura}. Cursos com menos de 10 calouros no período aparecem sem números.</p>
+        <div class="filtros">
+          <label>Filtrar pelo nome<input type="search" id="f-nome" placeholder="ex.: engenharia"></label>
+          <label>Campus<select id="f-campus"><option value="">Todos</option>${CAMPI.map(c => `<option>${c}</option>`).join('')}</select></label>
+          <label>Cadastro<select id="f-cad"><option value="atuais">Só cursos do cadastro atual</option><option value="">Incluir nomes antigos</option></select></label>
+        </div>
+        <div id="tabela"></div>${legendaHTML()}
+      </div>
+    </section>`;
+    const aplicar = () => {
+      const t = semAcento(app.querySelector('#f-nome').value), cp = app.querySelector('#f-campus').value, cad = app.querySelector('#f-cad').value;
+      tabelaCursos(D.cursos.filter(c => (!t || semAcento(c.nome).includes(t)) && (!cp || c.campus === cp) && (!cad || c.em_cadastro)), app.querySelector('#tabela'));
+    };
+    app.querySelectorAll('.filtros input, .filtros select').forEach(el => el.addEventListener('input', aplicar));
+    aplicar();
+  }
+
+  function telaSobre() {
+    acoes = {};
+    const m = D.dados.meta;
+    const coletado = new Date(m.coletado_em).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const def = { formados: 'Vínculos que terminaram em formatura.', matriculados: 'Ativos ou com matrícula trancada na data dos dados.',
+      trocas_de_curso: 'Saíram do curso para outro curso da UnB (novo vestibular, mudança de curso). A pessoa continua na universidade.',
+      evadidos: 'Desligamento, abandono, cancelamento, jubilamento ou transferência para outra instituição.' };
+    app.innerHTML = `
+    <section class="cena clara curta visivel" style="padding-top:56px">
+      <div class="miolo">
+        <h1 class="titulo">Sobre os dados</h1>
+        <p class="lead">Tudo aqui vem de dados públicos da UnB, tratados para que nenhuma pessoa possa ser identificada.</p>
+        <h2 style="margin-top:44px;font-size:28px">O que cada número quer dizer</h2>
+        <dl class="defs">
+          ${DESFECHOS.map(d => `<div><dt>${icone(d.ic, d.cor, 20)}${d.rot}</dt><dd>${def[d.k]}</dd></div>`).join('')}
+          <div><dt>${icone('i-aluno', '#8C9AB8', 20)}A turma de 100</dt><dd>As taxas reais, arredondadas para 100 pessoas, para dar para enxergar.</dd></div>
+          <div><dt>Base</dt><dd>Quem entrou, menos quem saiu por motivo externo (falecimento, anulação, fim de intercâmbio ou convênio), como faz o Inep.</dd></div>
+          <div><dt>Turmas encerradas</dt><dd>Quem entrou de ${m.primeira_coorte} a ${m.ultima_coorte_madura}: em ${dataLonga(m.retrato_em)} já tinham pelo menos oito anos de UnB, e as taxas estão perto das finais.</dd></div>
+          <div><dt>${icone('i-canudo', 'var(--c-matric)', 26)}Tempo até o diploma</dt><dd>Semestres do ano de ingresso até a formatura. Erro de até um semestre, porque só o ano de ingresso é publicado.</dd></div>
+          <div><dt>Cota</dt><dd>Forma de concorrência na entrada: ampla concorrência, cota racial da UnB (negros), Lei de Cotas (escola pública, com renda e raça), indígena e pessoa com deficiência.</dd></div>
+        </dl>
+        <div class="colunas">
+          <div><h3>De onde vêm</h3>
+            <ul>
+              <li><a href="https://dados.unb.br/dataset/dados-referente-aos-alunos-de-graduacao-pos-graduacao-latu-sensu-mestrado-e-doutorado">Listagem de discentes</a> dos Dados Abertos da UnB: SIGRA (sistema antigo, ingressos de 2010 a 2020) e SIGAA (sistema atual, desde 2020). Licença CC-BY.</li>
+              <li><a href="https://dados.unb.br/dataset/cursos-de-graduacao">Cadastro de cursos de graduação</a>: campus, unidade, turnos e o código do curso no Inep.</li>
+              <li>Lote <code>${esc(m.lote)}</code>, coletado em ${coletado}: ${fmt(m.vinculos)} vínculos analisados, ${fmt(m.cursos)} cursos, de quem entrou de ${m.primeira_coorte} a ${m.ultima_coorte}.</li>
+              <li>Os arquivos de alunos foram publicados pela UnB em ${dataLonga(m.retrato_em)}: a situação de cada aluno é a dessa data, e de 2024 só entram os calouros do 1º semestre. A UnB publicou em 2025 listas de ativos e concluintes, mas com nome e CPF e sem ligação com estes arquivos; não as usamos.</li>
+            </ul></div>
+          <div><h3>Como protegemos as pessoas</h3>
+            <ul>
+              <li>O código de cada aluno foi trocado por um hash, e o arquivo guardado não tem nome, data de nascimento nem o código original.</li>
+              <li>A data de nascimento virou faixa de idade ao entrar.</li>
+              <li>Auxílios estudantis viraram um simples sim/não, e os nomes dos coordenadores do cadastro foram descartados.</li>
+              <li>Nenhum grupo com menos de ${m.k_minimo} pessoas aparece: nem o número de alunos, nem as taxas. A distribuição do tempo até o diploma só aparece com pelo menos 30 formados.</li>
+              <li>Esta página só lê indicadores agregados. O dado por aluno fica num banco que ela não acessa.</li>
+            </ul></div>
+          <div><h3>O que os números não dizem</h3>
+            <ul>
+              <li>Por que alguém saiu. A forma de saída diz como o vínculo terminou, não o motivo.</li>
+              <li>Para onde foi quem saiu: pode ter ido para outra universidade.</li>
+              <li>No sistema atual, o semestre da formatura é estimado pela data de registro do diploma, que costuma vir alguns meses depois.</li>
+              <li>Diferenças entre grupos são descritivas: cursos com perfis diferentes também mudam as médias.</li>
+            </ul></div>
+          <div><h3>Armadilhas que tratamos</h3>
+            <ul>
+              <li>O SIGRA só guarda quem saiu antes de 2020; quem ainda estudava foi para o SIGAA. Juntamos os dois, senão as taxas ignorariam justamente quem demora mais.</li>
+              <li>Quando um aluno cancela um curso e aparece depois em outro, contamos como troca de curso, não como evasão.</li>
+              <li>"Engenharia", no Campus Gama, foi uma entrada genérica: o aluno escolhia a habilitação depois, com uma matrícula nova que os dados não ligam à anterior. A escolha aparecia como evasão, então esse curso ficou de fora.</li>
+            </ul></div>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  function telaNaoEncontrada() {
+    acoes = {};
+    app.innerHTML = `<section class="cena curta visivel"><div class="miolo"><h1 class="titulo">Não encontramos essa página</h1><p class="lead">Use a busca no alto ou volte para o <a href="#/">início</a>.</p></div></section>`;
+  }
+
+  // ================================================================ rotas
+  function rotear() {
+    dica.classList.remove('on');
+    const [, rota = '', ...resto] = (location.hash || '#/').slice(1).split('/');
+    const arg = decodeURIComponent(resto.join('/'));
+    document.querySelectorAll('.nav a[data-rota]').forEach(a => a.removeAttribute('aria-current'));
+    const marcar = r => document.querySelector(`.nav a[data-rota="${r}"]`)?.setAttribute('aria-current', 'page');
+    if (!rota) { marcar('inicio'); telaInicio(); document.title = 'Trajetórias UnB'; }
+    else if (rota === 'curso') { telaCurso(arg); const c = D.porSlug.get(arg); document.title = c ? `${nomeCurso(c)} (${c.campus}) · Trajetórias UnB` : 'Trajetórias UnB'; }
+    else if (rota === 'campus' || rota === 'unidade') { telaGrupo(rota, arg); document.title = `${rota === 'campus' ? 'Campus ' + arg : titulo(arg)} · Trajetórias UnB`; }
+    else if (rota === 'explorar') { marcar('explorar'); telaExplorar(); document.title = 'Todos os cursos · Trajetórias UnB'; }
+    else if (rota === 'sobre') { marcar('sobre'); telaSobre(); document.title = 'Sobre os dados · Trajetórias UnB'; }
+    else telaNaoEncontrada();
+    scrollTo({ top: 0, behavior: 'instant' });
+  }
+  // o botão "Seguir a turma" (#h1) rola até a cena, sem trocar de tela
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#h"]');
+    if (!a) return;
+    e.preventDefault();
+    document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({ behavior: reduz ? 'auto' : 'smooth' });
+  });
+
   async function carregar() {
     let falha = 'Não foi possível carregar os dados.';
-    for (const fonte of ['api/observatorio', 'observatorio.json']) {
+    for (const fonte of ['api/trajetorias', 'trajetorias.json']) {
       try {
         const r = await fetch(fonte, { cache: 'no-store' });
         const j = await r.json();
-        if (r.ok) return j;
+        if (r.ok && j.meta) return j;
         if (j && j.erro) falha = j.erro;
       } catch (e) { /* tenta a próxima fonte */ }
     }
@@ -784,40 +1311,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
   }
 
   carregar().then(j => {
-    estado.d = j;
-    try { const salvo = localStorage.getItem('lugares.curso'); if (CURSOS[salvo]) estado.curso = salvo; } catch (e) {}
-    const p = new URLSearchParams(location.search).get('curso');
-    if (CURSOS[p]) estado.curso = p;
-    const f = j.freshness;
-    if (f) {
-      const quando = new Date(f.mart_processado_em);
-      const dataTxt = quando.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
-      const horaTxt = quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      document.getElementById('atualizado').textContent = `Atualizado em ${dataTxt}, às ${horaTxt}`;
-      document.getElementById('rodape-atualizacao').textContent = f.atraso_horas <= f.sla_horas
-        ? `Os números foram atualizados em ${dataTxt}, às ${horaTxt}, e já incluem a última coleta.`
-        : `Atenção: a última coleta ainda não aparece aqui. Os números são de ${dataTxt}.`;
-    }
-    const PAINEL = ['lugares_guardados', 'turmas_que_guardaram', 'materias_com_reserva', 'participacao_outros_departamentos', 'cobertura_curricular'];
-    document.getElementById('definicoes').innerHTML = j.definicoes.filter(d => PAINEL.includes(d.metrica)).map(d =>
-      `<div><dt>${esc(d.rotulo)}</dt><dd>${esc(d.descricao)}<small>Definição oficial versão ${d.versao}, a mesma usada na Pauta da coordenação.</small></dd></div>`).join('');
-    salas('salas-2022', '2022.1', false);
-    salas('salas-2026', '2026.1', true);
-    frasesSalas();
-    botoes('chips-tempo', 'chip');
-    origem();
-    cobertura();
-    botoes('cards-curso', 'card-curso');
-    explore();
-    if (estatico) {
-      document.querySelectorAll('.cena').forEach(s => s.classList.add('visivel'));
-      Object.entries(acoes).forEach(([id, f]) => { feitos.add(id); f(); });
-    } else document.querySelectorAll('.cena, .rodape').forEach(s => obs.observe(s));
-    if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+    D.dados = j; D.cursos = j.cursos;
+    for (const c of j.cursos) D.porSlug.set(c.slug, c);
+    for (const r of j.recorte) D.recorte.set(chaveR(r.escopo, r.escopo_id, r.dimensao, r.categoria), r);
+    for (const l of j.coortes) { const k = `${l.escopo}|${l.escopo_id}`; if (!D.coortes.has(k)) D.coortes.set(k, []); D.coortes.get(k).push(l); }
+    for (const l of (j.tempo || [])) { const k = `${l.escopo}|${l.escopo_id}`; if (!D.tempo.has(k)) D.tempo.set(k, []); D.tempo.get(k).push(l); }
+    D.indice = indiceBusca();
+    document.getElementById('rodape-lote').textContent = `Calouros de ${j.meta.primeira_coorte} a ${j.meta.ultima_coorte}; situação dos alunos em ${dataLonga(j.meta.retrato_em)}.`;
+    document.querySelectorAll('.topo [data-busca]').forEach(ligarBusca);
+    addEventListener('hashchange', rotear);
+    rotear();
   }).catch(erro => {
-    document.getElementById('historia').insertAdjacentHTML('beforeend',
-      `<p class="erro">${esc(erro.message)} Confira se o sistema foi iniciado (docker compose up) e recarregue a página.</p>`);
-    document.querySelectorAll('.cena').forEach(s => s.classList.add('visivel'));
+    app.innerHTML = `<p class="erro">${esc(erro.message)} Confira se o sistema foi iniciado (docker compose up) e recarregue a página.</p>`;
   });
 })();
 </script>

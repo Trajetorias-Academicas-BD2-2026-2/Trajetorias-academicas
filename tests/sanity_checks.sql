@@ -16,12 +16,15 @@ CREATE TEMP TABLE resultado (grupo TEXT, teste TEXT, ok BOOLEAN, detalhe TEXT);
 
 -- ============ Esquema e linhagem ============
 INSERT INTO resultado
-SELECT 'esquema', 'migrações V001 a V008 aplicadas', count(*) = 8, count(*) || ' registradas'
+SELECT 'esquema', 'migrações V001 a V019 aplicadas', count(*) = 19, count(*) || ' registradas'
 FROM schema_migrations
 WHERE versao IN ('V001__schema_base', 'V002__correcoes_pos_e1', 'V003__reservas_por_curso',
                  'V004__calendario_academico', 'V005__curriculo_referencia_fixo',
                  'V006__e2_ingestao', 'V007__camada_analitica_governanca',
-                 'V008__indices_consumo_analitico');
+                 'V008__indices_consumo_analitico', 'V009__camada_vetorial', 'V010__cdc_tabelas_reais',
+                 'V011__remove_indice_redundante', 'V012__acesso_e4', 'V013__pauta_e4',
+                 'V014__lgpd_descarte', 'V015__trajetorias_unb', 'V016__restringe_microdados',
+                 'V017__remove_pauta', 'V018__inep_trajetoria', 'V019__limpeza_revisao');
 
 INSERT INTO resultado
 SELECT 'esquema', 'turmas e reservas de um único lote', count(DISTINCT lote) = 1,
@@ -142,6 +145,52 @@ INSERT INTO resultado
 SELECT 'faltante', 'disciplinas de outras unidades sem carga horária (informativo)', TRUE,
        count(*) FILTER (WHERE carga_horaria IS NULL) || ' de ' || count(*)
 FROM disciplina WHERE unidade_id IS NULL;
+
+-- ============ Trajetórias da UnB (V015, ADR-0008) ============
+
+INSERT INTO resultado
+SELECT 'trajetórias', 'lote de trajetórias carregado e conferido', count(*) >= 1,
+       coalesce(string_agg(lote || ' (' || linhas || ' vínculos)', ', '), 'nenhum')
+FROM trajetoria.lote;
+
+INSERT INTO resultado
+SELECT 'trajetórias', 'ao menos 120 mil vínculos no lote mais recente', count(*) >= 120000, count(*) || ' vínculos'
+FROM trajetoria.vinculo
+WHERE lote = (SELECT lote FROM trajetoria.lote ORDER BY coletado_em DESC LIMIT 1);
+
+INSERT INTO resultado
+SELECT 'trajetórias', 'toda coorte de 2010 a 2024 tem ingressantes', count(*) = 0,
+       coalesce(string_agg(a::text, ', '), 'todas ok')
+FROM generate_series(2010, 2024) a
+WHERE NOT EXISTS (SELECT 1 FROM trajetoria.vinculo v WHERE v.ano_ingresso = a);
+
+INSERT INTO resultado
+SELECT 'trajetórias', 'nenhuma coluna que identifique pessoa (nome, nascimento, cpf, aluno, coordenador)', count(*) = 0,
+       coalesce(string_agg(table_name || '.' || column_name, ', '), 'nenhuma')
+FROM information_schema.columns
+WHERE table_schema = 'trajetoria'
+  AND ((table_name = 'vinculo' AND column_name ~* '(^nome$|^nome_aluno$|nascimento|cpf|documento|^aluno|matricula)')
+       OR column_name ~* '(coordenador|id_servidor)');
+
+INSERT INTO resultado
+SELECT 'trajetórias', 'trigger insert-only ativo em trajetoria.vinculo', count(*) = 2, count(*) || ' triggers'
+FROM pg_trigger tg JOIN pg_proc pr ON pr.oid = tg.tgfoid AND pr.proname = 'bloqueia_alteracao'
+WHERE tg.tgrelid = 'trajetoria.vinculo'::regclass AND tg.tgenabled <> 'D';
+
+INSERT INTO resultado
+SELECT 'trajetórias', 'formados com tempo até formar plausível (até 40 semestres)', count(*) = 0, count(*) || ' fora da faixa'
+FROM trajetoria.vinculo WHERE desfecho = 'formado' AND semestres_cursados > 40;
+
+-- ============ Inep (V018, ADR-0008) ============
+
+INSERT INTO resultado
+SELECT 'inep', 'lote do Inep com as coortes 2015 e 2016', count(DISTINCT ano_ingresso) = 2 AND count(*) >= 50000,
+       count(*) || ' cursos×coorte, coortes ' || coalesce(string_agg(DISTINCT ano_ingresso::text, ', '), 'nenhuma')
+FROM inep.curso_coorte;
+
+INSERT INTO resultado
+SELECT 'inep', 'a UnB está no Inep (CO_IES = 2)', count(DISTINCT co_curso) >= 100, count(DISTINCT co_curso) || ' cursos da UnB'
+FROM inep.curso_coorte WHERE co_ies = 2;
 
 -- ============ Histórico ============
 INSERT INTO resultado

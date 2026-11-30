@@ -12,7 +12,7 @@ db (saudável) -> migrate -> loader -> analytics -> analytics-tests [-> ml -> ml
 
 1. `dbt source freshness`;
 2. `dbt build` (snapshot SCD, modelos, testes);
-3. ETL reverso.
+3. Camada semântica (`metricas_oficiais`).
 
 Cada etapa roda com `--no-deps`, então a ordem é a do script e não a do
 Compose. Uma etapa é repetida até `RETRIES` vezes (padrão 3), com espera

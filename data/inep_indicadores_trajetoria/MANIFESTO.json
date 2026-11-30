@@ -1,0 +1,32 @@
+{
+  "lote": "inep_indicadores_trajetoria",
+  "coletado_em": "2026-11-30T18:41:23+00:00",
+  "fonte": "Inep, Indicadores de Trajetória da Educação Superior (dados abertos)",
+  "fontes": [
+    {
+      "coorte": 2015,
+      "arquivo": "indicadores_trajetoria_es_2015_2024.zip",
+      "url": "https://download.inep.gov.br/informacoes_estatisticas/indicadores_educacionais/indicadores_trajetoria_es_2015_2024.zip",
+      "pagina": "https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/indicadores-de-trajetoria-da-educacao-superior",
+      "sha256_zip": "14e6ff92cc9e904c89499b457bc243ee86675638bcbbe57e9f6f7a220ce2f798",
+      "bytes_zip": 78467594,
+      "planilha": "indicadores_trajetoria_educacao_superior_2015_2024.xlsx",
+      "md5_planilha_conferido": true,
+      "cursos": 28143
+    },
+    {
+      "coorte": 2016,
+      "arquivo": "indicadores_trajetoria_es_2016-2025.zip",
+      "url": "https://download.inep.gov.br/informacoes_estatisticas/indicadores_educacionais/indicadores_trajetoria_es_2016-2025.zip",
+      "pagina": "https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/indicadores-de-trajetoria-da-educacao-superior",
+      "sha256_zip": "3da08af99de8eb1b6e20ac382b740c57eb749ebd0707ef0b562452f5a633f313",
+      "bytes_zip": 80811290,
+      "planilha": "indicadores_trajetoria_educacao_superior_2016_2025.xlsx",
+      "md5_planilha_conferido": true,
+      "cursos": 29244
+    }
+  ],
+  "linhas": 57387,
+  "regra": "uma linha por curso e coorte: taxas no ano máximo de acompanhamento; tca_no_prazo no ano previsto de integralização",
+  "dado_pessoal": false
+}

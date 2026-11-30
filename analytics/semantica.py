@@ -3,9 +3,8 @@
 
 As métricas são DEFINIDAS em analytics/models/semantic/semantica.yml
 (MetricFlow). Este script só pede ao MetricFlow os valores e os grava numa
-tabela que todos os consumidores leem: o painel (API), a Pauta da
-coordenação (ETL reverso) e o CSV agendado. Ninguém recalcula métrica fora
-daqui; tests/metricas_consistentes.py confere isso.
+tabela que os consumidores leem: o painel (API) e a cópia publicada no
+GitHub Pages. Ninguém recalcula métrica fora daqui; tests/metricas_consistentes.py confere isso.
 
 Saída, em formato longo:
     analytics.metricas_oficiais(metrica, versao, curso_codigo, semestre, recorte, valor, calculado_em)

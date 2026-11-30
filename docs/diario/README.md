@@ -33,7 +33,8 @@ Regras:
 | 13 | 03/11 | Disponibilização | **E3** | [semana-13](semana-13.md) |
 | 14 | 10/11 | Segurança e privacidade | | [semana-14](semana-14.md) |
 | 15 | 17/11 | Futuro da engenharia de dados | | [semana-15](semana-15.md) |
-| 16 | 24/11 | Defesa final e retrospectiva | **E4** | [semana-16](semana-16.md) · [retrospectiva](retrospectiva.md) |
+| 16 | 24/11 | Defesa adiada; trajetórias da UnB e Inep | | [semana-16](semana-16.md) |
+| 17 | 01/12 | Defesa final (02/12) e retrospectiva | **E4** | [semana-17](semana-17.md) · [retrospectiva](retrospectiva.md) |
 
 ## Modelo
 

@@ -1,0 +1,158 @@
+id_curso,nome,nome_chave,campus,unidade_responsavel,area_conhecimento,grau_academico,modalidade,turno,codigo_inep,situacao
+414088,TURISMO,TURISMO,Darcy Ribeiro,CENTRO DE EXCELÊNCIA EM TURISMO,Ciências Humanas,Bacharel,Presencial,Matutino e Vespertino,1138345,ATIVO
+414093,GESTÃO DE POLÍTICAS PÚBLICAS,GESTAO DE POLITICAS PUBLICAS,Darcy Ribeiro,DEPARTAMENTO DE GESTAO DE POLITICAS PUBL,Ciências Humanas,Bacharel,Presencial,Noturno,122212,ATIVO
+414099,ADMINISTRAÇÃO,ADMINISTRACAO,Darcy Ribeiro,DEPTO ADMINISTRAÇÃO,Ciências Sociais Aplicadas,Bacharel,Presencial,Noturno,145,ATIVO
+414112,ADMINISTRAÇÃO,ADMINISTRACAO,Darcy Ribeiro,DEPTO ADMINISTRAÇÃO,Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,145,ATIVO
+414130,CIÊNCIAS CONTÁBEIS,CIENCIAS CONTABEIS,Darcy Ribeiro,DEPTO CIÊNCIAS CONTÁBEIS ATUARIAIS,Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,149,ATIVO
+414131,CIÊNCIAS CONTÁBEIS,CIENCIAS CONTABEIS,Darcy Ribeiro,DEPTO CIÊNCIAS CONTÁBEIS ATUARIAIS,Ciências Sociais Aplicadas,Bacharel,Presencial,Noturno,167,ATIVO
+414137,COMUNICAÇÃO SOCIAL - COMUNICAÇÃO ORGANIZACIONAL,COMUNICACAO SOCIAL - COMUNICACAO ORGANIZACIONAL,Darcy Ribeiro,DEPTO DE COMUNICACAO ORGANIZACIONAL,Ciências Sociais Aplicadas,Bacharel,Presencial,Noturno,1140062,ATIVO
+414151,COMUNICAÇÃO SOCIAL - AUDIOVISUAL,COMUNICACAO SOCIAL - AUDIOVISUAL,Darcy Ribeiro,DEPTO AUDIOVISUAIS E PUBLICIDADE,Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,70638,ATIVO
+414156,COMUNICAÇÃO SOCIAL - PUBLICIDADE E PROPAGANDA,COMUNICACAO SOCIAL - PUBLICIDADE E PROPAGANDA,Darcy Ribeiro,DEPTO AUDIOVISUAIS E PUBLICIDADE,Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,31381,ATIVO
+414162,COMUNICAÇÃO SOCIAL - JORNALISMO,COMUNICACAO SOCIAL - JORNALISMO,Darcy Ribeiro,DEPTO JORNALISMO,Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,34642,ATIVO
+414164,COMUNICAÇÃO SOCIAL - JORNALISMO,COMUNICACAO SOCIAL - JORNALISMO,Darcy Ribeiro,DEPTO JORNALISMO,Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,34642,ATIVO
+414165,JORNALISMO,JORNALISMO,Darcy Ribeiro,DEPTO JORNALISMO,Ciências Humanas,Bacharel,Presencial,Matutino e Vespertino,34642,ATIVO
+414180,ARQUITETURA E URBANISMO,ARQUITETURA E URBANISMO,Darcy Ribeiro,FACULDADE DE ARQUITETURA E URBANISMO,Ciências Sociais Aplicadas,Arquiteto e Urbanista,Presencial,Matutino e Vespertino,132,ATIVO
+414181,ARQUITETURA E URBANISMO,ARQUITETURA E URBANISMO,Darcy Ribeiro,FACULDADE DE ARQUITETURA E URBANISMO,Outra,Arquiteto e Urbanista,Presencial,Noturno,1138293,ATIVO
+414196,AGRONOMIA,AGRONOMIA,Darcy Ribeiro,FACULDADE DE AGRONOMIA E MEDICINA VETERINÁRIA,Ciências Agrárias,Engenheiro Agrônomo,Presencial,Matutino e Vespertino,135,ATIVO
+414198,GESTÃO DE AGRONEGÓCIOS,GESTAO DE AGRONEGOCIOS,Darcy Ribeiro,FACULDADE DE AGRONOMIA E MEDICINA VETERINÁRIA,Ciências Sociais Aplicadas,Bacharel,Presencial,Noturno,1140048,ATIVO
+414202,MEDICINA VETERINÁRIA,MEDICINA VETERINARIA,Darcy Ribeiro,FACULDADE DE AGRONOMIA E MEDICINA VETERINÁRIA,Ciências Agrárias,Médico Veterinário,Presencial,Matutino e Vespertino,18031,ATIVO
+414220,DIREITO,DIREITO,Darcy Ribeiro,FACULDADE DE DIREITO,Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,148,ATIVO
+414221,DIREITO,DIREITO,Darcy Ribeiro,FACULDADE DE DIREITO,Ciências Sociais Aplicadas,Bacharel,Presencial,Noturno,165,ATIVO
+414229,PEDAGOGIA,PEDAGOGIA,Darcy Ribeiro,FACULDADE DE EDUCAÇÃO,Ciências Humanas,Licenciado,Presencial,Matutino e Vespertino,150,ATIVO
+414230,PEDAGOGIA,PEDAGOGIA,Darcy Ribeiro,FACULDADE DE EDUCAÇÃO,Ciências Humanas,Licenciado,Presencial,Noturno,163,ATIVO
+414231,PEDAGOGIA,PEDAGOGIA,Darcy Ribeiro,FACULDADE DE EDUCAÇÃO,Ciências Humanas,Licenciado,A Distância,Matutino e Vespertino,112170,ATIVO
+414274,EDUCAÇÃO FÍSICA,EDUCACAO FISICA,Darcy Ribeiro,FACULDADE DE EDUCAÇÃO FÍSICA,Ciências da Saúde,Licenciado,Presencial,Matutino e Vespertino,142,ATIVO
+414275,EDUCAÇÃO FÍSICA,EDUCACAO FISICA,Darcy Ribeiro,FACULDADE DE EDUCAÇÃO FÍSICA,Outra,Licenciado,A Distância,Matutino e Vespertino,112160,ATIVO
+414276,EDUCAÇÃO FÍSICA,EDUCACAO FISICA,Darcy Ribeiro,FACULDADE DE EDUCAÇÃO FÍSICA,Ciências da Saúde,Bacharel,Presencial,Matutino e Vespertino,1192413,ATIVO
+414280,MEDICINA,MEDICINA,Darcy Ribeiro,FACULDADE DE MEDICINA,Ciências da Saúde,Médico,Presencial,Matutino e Vespertino,140,ATIVO
+414286,FARMÁCIA,FARMACIA,Darcy Ribeiro,FACULDADE DE  CIÊNCIAS DA SAÚDE,Ciências da Saúde,Bacharel,Presencial,Matutino e Vespertino,18030,ATIVO
+414287,FARMÁCIA,FARMACIA,Darcy Ribeiro,FACULDADE DE  CIÊNCIAS DA SAÚDE,Ciências da Saúde,Bacharel,Presencial,Noturno,1140088,ATIVO
+414291,SAÚDE COLETIVA,SAUDE COLETIVA,Darcy Ribeiro,DEPTO SAUDE COLETIVA,Ciências da Saúde,Bacharel,Presencial,Noturno,1140091,ATIVO
+414295,ENFERMAGEM,ENFERMAGEM,Darcy Ribeiro,DEPTO ENFERMAGEM,Ciências da Saúde,Enfermeiro,Presencial,Matutino e Vespertino,143,ATIVO
+414314,NUTRIÇÃO,NUTRICAO,Darcy Ribeiro,DEPTO NUTRICAO,Ciências da Saúde,Nutricionista,Presencial,Matutino e Vespertino,144,ATIVO
+414321,ODONTOLOGIA,ODONTOLOGIA,Darcy Ribeiro,DEPTO ODONTOLOGIA,Ciências da Saúde,Cirurgião Dentista,Presencial,Matutino e Vespertino,141,ATIVO
+414326,ENGENHARIA DE PRODUÇÃO,ENGENHARIA DE PRODUCAO,Darcy Ribeiro,FACULDADE DE  TECNOLOGIA,Engenharias,Bacharel,Presencial,Noturno,122206,ATIVO
+414330,ENGENHARIA DE REDES DE COMUNICAÇÃO,ENGENHARIA DE REDES DE COMUNICACAO,Darcy Ribeiro,DEPTO ENGENHARIA ELETRICA,Engenharias,Bacharel,Presencial,Matutino e Vespertino,18033,ATIVO
+414333,ENGENHARIA MECATRÔNICA - CONTROLE E AUTOMAÇÃO,ENGENHARIA MECATRONICA - CONTROLE E AUTOMACAO,Darcy Ribeiro,FACULDADE DE  TECNOLOGIA,Engenharias,Engenheiro de Controle e Automação,Presencial,Matutino e Vespertino,85124,ATIVO
+414342,ENGENHARIA FLORESTAL,ENGENHARIA FLORESTAL,Darcy Ribeiro,DEPTO ENGENHARIA FLORESTAL,Ciências Agrárias,Engenheiro Florestal,Presencial,Matutino e Vespertino,139,ATIVO
+414345,ENGENHARIA AMBIENTAL,ENGENHARIA AMBIENTAL,Darcy Ribeiro,DEPTO ENGENHARIA CIVIL E AMBIENTAL,Engenharias,Engenheiro,Presencial,Matutino e Vespertino,1140035,ATIVO
+414350,ENGENHARIA CIVIL,ENGENHARIA CIVIL,Darcy Ribeiro,DEPTO ENGENHARIA CIVIL E AMBIENTAL,Engenharias,Engenheiro Civil,Presencial,Matutino e Vespertino,136,ATIVO
+414360,ENGENHARIA ELÉTRICA,ENGENHARIA ELETRICA,Darcy Ribeiro,DEPTO ENGENHARIA ELETRICA,Engenharias,Engenheiro Eletricista,Presencial,Matutino e Vespertino,137,ATIVO
+414368,ENGENHARIA MECÂNICA,ENGENHARIA MECANICA,Darcy Ribeiro,DEPARTAMENTO DE ENGENHARIA MECANICA,Engenharias,Engenheiro Mecânico,Presencial,Matutino e Vespertino,138,ATIVO
+414371,BIOTECNOLOGIA,BIOTECNOLOGIA,Darcy Ribeiro,INSTITUTO DE CIÊNCIAS BIOLÓGICAS,Ciências Biológicas,Bacharel,Presencial,Matutino e Vespertino,1173351,ATIVO
+414391,CIÊNCIAS BIOLÓGICAS,CIENCIAS BIOLOGICAS,Darcy Ribeiro,INSTITUTO DE CIÊNCIAS BIOLÓGICAS,Ciências Biológicas,Bacharel,Presencial,Matutino e Vespertino,44382,ATIVO
+414392,CIÊNCIAS BIOLÓGICAS,CIENCIAS BIOLOGICAS,Darcy Ribeiro,INSTITUTO DE CIÊNCIAS BIOLÓGICAS,Ciências Biológicas,Licenciado,Presencial,Noturno,160,ATIVO
+414393,CIÊNCIAS BIOLÓGICAS,CIENCIAS BIOLOGICAS,Darcy Ribeiro,INSTITUTO DE CIÊNCIAS BIOLÓGICAS,Ciências Biológicas,Licenciado,A Distância,Matutino e Vespertino,101550,INATIVO
+414404,CIÊNCIAS SOCIAIS,CIENCIAS SOCIAIS,Darcy Ribeiro,DEPARTAMENTO DE ESTUDOS LATINO AMERICANO,Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,33204,ATIVO
+414407,CIÊNCIAS SOCIAIS - ANTROPOLOGIA,CIENCIAS SOCIAIS - ANTROPOLOGIA,Darcy Ribeiro,DEPTO ANTROPOLOGIA,Ciências Humanas,Bacharel,Presencial,Matutino e Vespertino,34983,ATIVO
+414425,CIÊNCIAS SOCIAIS - SOCIOLOGIA,CIENCIAS SOCIAIS - SOCIOLOGIA,Darcy Ribeiro,DEPARTAMENTO DE SOCIOLOGIA,Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,29692,ATIVO
+414430,MÚSICA,MUSICA,Darcy Ribeiro,INSTITUTO DE ARTES,Outra,Licenciado,A Distância,Matutino e Vespertino,112164,ATIVO
+414435,"TEORIA, CRÍTICA E HISTÓRIA DA ARTE","TEORIA, CRITICA E HISTORIA DA ARTE",Darcy Ribeiro,DEPTO ARTES VISUAIS,"Lingüística, Letras e Artes",Bacharel,Presencial,Noturno,1192415,ATIVO
+414436,ARTES CÊNICAS - INTERPRETAÇÃO TEATRAL,ARTES CENICAS - INTERPRETACAO TEATRAL,Darcy Ribeiro,DEPTO ARTES CÊNICAS,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,22851,ATIVO
+414437,ARTES CÊNICAS,ARTES CENICAS,Darcy Ribeiro,DEPTO ARTES CÊNICAS,"Lingüística, Letras e Artes",Licenciado,Presencial,Matutino e Vespertino,122200,ATIVO
+414453,EDUCAÇÃO ARTÍSTICA - MÚSICA,EDUCACAO ARTISTICA - MUSICA,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Licenciado,Presencial,Matutino e Vespertino,27860,INATIVO
+414459,MÚSICA,MUSICA,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Licenciado,Presencial,Matutino e Vespertino,133,ATIVO
+414460,MÚSICA,MUSICA,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Licenciado,Presencial,Noturno,122220,ATIVO
+414465,MÚSICA - CANTO,MUSICA - CANTO,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414469,MÚSICA - CLARINETA,MUSICA - CLARINETA,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414473,MÚSICA - COMPOSIÇÃO,MUSICA - COMPOSICAO,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26040,ATIVO
+414479,MÚSICA - CONTRABAIXO,MUSICA - CONTRABAIXO,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414484,MÚSICA - FAGOTE,MUSICA - FAGOTE,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414489,MÚSICA - FLAUTA,MUSICA - FLAUTA,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414495,MÚSICA - OBOÉ,MUSICA - OBOE,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414500,MÚSICA - PIANO,MUSICA - PIANO,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414504,MÚSICA - REGÊNCIA,MUSICA - REGENCIA,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,33209,ATIVO
+414509,MÚSICA - SAXOFONE,MUSICA - SAXOFONE,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414513,MÚSICA - TROMBONE,MUSICA - TROMBONE,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414523,MÚSICA - TROMPETE,MUSICA - TROMPETE,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414528,MÚSICA - VIOLA,MUSICA - VIOLA,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414533,MÚSICA - VIOLÃO,MUSICA - VIOLAO,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414538,MÚSICA - VIOLINO,MUSICA - VIOLINO,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414543,MÚSICA - VIOLONCELO,MUSICA - VIOLONCELO,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO
+414544,ARTES VISUAIS,ARTES VISUAIS,Darcy Ribeiro,DEPTO ARTES VISUAIS,"Lingüística, Letras e Artes",Licenciado,Presencial,Matutino e Vespertino,151,ATIVO
+414551,ARTES VISUAIS,ARTES VISUAIS,Darcy Ribeiro,DEPTO ARTES VISUAIS,"Lingüística, Letras e Artes",Licenciado,Presencial,Noturno,52159,ATIVO
+414552,ARTES VISUAIS,ARTES VISUAIS,Darcy Ribeiro,DEPTO ARTES VISUAIS,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,300151,ATIVO
+414553,ARTES VISUAIS,ARTES VISUAIS,Darcy Ribeiro,DEPTO ARTES VISUAIS,"Lingüística, Letras e Artes",Licenciado,Presencial,Matutino e Vespertino,151,ATIVO
+414599,CIÊNCIA DA COMPUTAÇÃO,CIENCIA DA COMPUTACAO,Darcy Ribeiro,DEPTO CIÊNCIAS DA COMPUTAÇÃO,Ciências Exatas e da Terra,Bacharel,Presencial,Matutino e Vespertino,127,ATIVO
+414608,COMPUTAÇÃO,COMPUTACAO,Darcy Ribeiro,DEPTO CIÊNCIAS DA COMPUTAÇÃO,Ciências Exatas e da Terra,Licenciado,Presencial,Noturno,18032,ATIVO
+414610,ENGENHARIA DE COMPUTAÇÃO,ENGENHARIA DE COMPUTACAO,Darcy Ribeiro,DEPTO CIÊNCIAS DA COMPUTAÇÃO,Ciências Exatas e da Terra,Bacharel,Presencial,Matutino e Vespertino,122204,ATIVO
+414620,ESTATÍSTICA,ESTATISTICA,Darcy Ribeiro,DEPTO ESTATÍSTICA,Ciências Exatas e da Terra,Bacharel,Presencial,Matutino e Vespertino,119,ATIVO
+414638,MATEMÁTICA,MATEMATICA,Darcy Ribeiro,DEPARTAMENTO DE MATEMÁTICA,Ciências Exatas e da Terra,Licenciado,Presencial,Matutino e Vespertino,44372,ATIVO
+414639,MATEMÁTICA,MATEMATICA,Darcy Ribeiro,DEPARTAMENTO DE MATEMÁTICA,Ciências Exatas e da Terra,Bacharel,Presencial,Matutino e Vespertino,22122,ATIVO
+414640,MATEMÁTICA,MATEMATICA,Darcy Ribeiro,DEPARTAMENTO DE MATEMÁTICA,Ciências Exatas e da Terra,Licenciado,Presencial,Noturno,161,ATIVO
+414657,FÍSICA,FISICA,Darcy Ribeiro,INSTITUTO DE FÍSICA,Ciências Exatas e da Terra,Licenciado,Presencial,Noturno,158,ATIVO
+414662,FÍSICA COMPUTACIONAL,FISICA COMPUTACIONAL,Darcy Ribeiro,INSTITUTO DE FÍSICA,Ciências Exatas e da Terra,Bacharel,Presencial,Matutino e Vespertino,44364,INATIVO
+414663,FÍSICA,FISICA,Darcy Ribeiro,INSTITUTO DE FÍSICA,Ciências Exatas e da Terra,Bacharel,Presencial,Matutino e Vespertino,26030,ATIVO
+414664,FÍSICA,FISICA,Darcy Ribeiro,INSTITUTO DE FÍSICA,Ciências Exatas e da Terra,Licenciado,A Distância,Matutino e Vespertino,1434981,ATIVO
+414667,CIÊNCIAS AMBIENTAIS,CIENCIAS AMBIENTAIS,Darcy Ribeiro,INSTITUTO DE GEOCIÊNCIAS,Ciências Sociais Aplicadas,Bacharel,Presencial,Noturno,122202,ATIVO
+414669,GEOFÍSICA,GEOFISICA,Darcy Ribeiro,INSTITUTO DE GEOCIÊNCIAS,Ciências Exatas e da Terra,Bacharel,Presencial,Matutino e Vespertino,122208,ATIVO
+414677,GEOLOGIA,GEOLOGIA,Darcy Ribeiro,INSTITUTO DE GEOCIÊNCIAS,Ciências Exatas e da Terra,Geólogo,Presencial,Matutino e Vespertino,116,ATIVO
+414687,GEOGRAFIA,GEOGRAFIA,Darcy Ribeiro,INSTITUTO DE CIÊNCIAS HUMANAS,Ciências Humanas,Licenciado,A Distância,Matutino e Vespertino,122210,ATIVO
+414699,CIÊNCIAS ECONÔMICAS,CIENCIAS ECONOMICAS,Darcy Ribeiro,DEPTO ECONOMIA,Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,122,ATIVO
+414713,FILOSOFIA,FILOSOFIA,Darcy Ribeiro,DEPTO FILOSOFIA,Ciências Humanas,Bacharel,Presencial,Matutino e Vespertino,27858,ATIVO
+414714,FILOSOFIA,FILOSOFIA,Darcy Ribeiro,DEPTO FILOSOFIA,Ciências Humanas,Licenciado,Presencial,Matutino e Vespertino,44362,ATIVO
+414715,FILOSOFIA,FILOSOFIA,Darcy Ribeiro,DEPTO FILOSOFIA,Ciências Humanas,Licenciado,Presencial,Noturno,1138346,ATIVO
+414730,GEOGRAFIA,GEOGRAFIA,Darcy Ribeiro,DEPTO GEOGRAFIA,Ciências Humanas,Bacharel,Presencial,Matutino e Vespertino,300129,ATIVO
+414731,GEOGRAFIA,GEOGRAFIA,Darcy Ribeiro,DEPTO GEOGRAFIA,Ciências Humanas,Licenciado,Presencial,Matutino e Vespertino,44366,ATIVO
+414745,HISTÓRIA,HISTORIA,Darcy Ribeiro,DEPTO HISTÓRIA,Ciências Humanas,Licenciado,Presencial,Matutino e Vespertino,44369,ATIVO
+414748,HISTÓRIA,HISTORIA,Darcy Ribeiro,DEPTO HISTÓRIA,Ciências Humanas,Licenciado,Presencial,Noturno,122214,ATIVO
+414764,SERVIÇO SOCIAL,SERVICO SOCIAL,Darcy Ribeiro,DEPTO SERVIÇO SOCIAL,Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,126,ATIVO
+414765,SERVIÇO SOCIAL,SERVICO SOCIAL,Darcy Ribeiro,DEPTO SERVIÇO SOCIAL,Ciências Sociais Aplicadas,Bacharel,Presencial,Noturno,1138344,ATIVO
+414772,LETRAS - LÍNGUA PORTUGUESA E RESPECTIVA LITERATURA,LETRAS - LINGUA PORTUGUESA E RESPECTIVA LITERATURA,Darcy Ribeiro,INSTITUTO DE LETRAS,"Lingüística, Letras e Artes",Licenciado,A Distância,Matutino e Vespertino,112162,ATIVO
+414775,LETRAS - TRADUÇÃO - ESPANHOL,LETRAS - TRADUCAO - ESPANHOL,Darcy Ribeiro,INSTITUTO DE LETRAS,"Lingüística, Letras e Artes",Bacharel,Presencial,Noturno,1314245,ATIVO
+414779,LETRAS - LÍNGUA E LITERATURA JAPONESA,LETRAS - LINGUA E LITERATURA JAPONESA,Darcy Ribeiro,DEPTO LÍNGUAS ESTRANGEIRAS E TRADUÇÃO,"Lingüística, Letras e Artes",Licenciado,Presencial,Noturno,20551,ATIVO
+414782,LETRAS - LÍNGUA ESPANHOLA E LITERATURA ESPANHOLA E HISPANO-AMERICANA,LETRAS - LINGUA ESPANHOLA E LITERATURA ESPANHOLA E HISPANO - AMERICANA,Darcy Ribeiro,DEPTO LÍNGUAS ESTRANGEIRAS E TRADUÇÃO,"Lingüística, Letras e Artes",Licenciado,Presencial,Noturno,166,ATIVO
+414795,LETRAS - LÍNGUA FRANCESA E RESPECTIVA LITERATURA,LETRAS - LINGUA FRANCESA E RESPECTIVA LITERATURA,Darcy Ribeiro,DEPTO LÍNGUAS ESTRANGEIRAS E TRADUÇÃO,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26039,ATIVO
+414796,LETRAS - LÍNGUA FRANCESA E RESPECTIVA LITERATURA,LETRAS - LINGUA FRANCESA E RESPECTIVA LITERATURA,Darcy Ribeiro,DEPTO LÍNGUAS ESTRANGEIRAS E TRADUÇÃO,"Lingüística, Letras e Artes",Licenciado,Presencial,Matutino e Vespertino,31378,ATIVO
+414809,LETRAS - LÍNGUA INGLESA E RESPECTIVA LITERATURA,LETRAS - LINGUA INGLESA E RESPECTIVA LITERATURA,Darcy Ribeiro,DEPTO LÍNGUAS ESTRANGEIRAS E TRADUÇÃO,Outra,Bacharel,Presencial,Matutino e Vespertino,29694,ATIVO
+414813,LETRAS - TRADUÇÃO - FRANCÊS,LETRAS - TRADUCAO - FRANCES,Darcy Ribeiro,DEPTO LÍNGUAS ESTRANGEIRAS E TRADUÇÃO,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,33206,ATIVO
+414822,LETRAS - TRADUÇÃO - INGLÊS,LETRAS - TRADUCAO - INGLES,Darcy Ribeiro,DEPTO LÍNGUAS ESTRANGEIRAS E TRADUÇÃO,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,31384,ATIVO
+414823,LÍNGUAS ESTRANGEIRAS APLICADAS - MSI,LINGUAS ESTRANGEIRAS APLICADAS - MSI,Darcy Ribeiro,DEPTO LÍNGUAS ESTRANGEIRAS E TRADUÇÃO,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,1140050,ATIVO
+414843,LETRAS - LÍNGUA PORTUGUESA E RESPECTIVA LITERATURA,LETRAS - LINGUA PORTUGUESA E RESPECTIVA LITERATURA,Darcy Ribeiro,"DEPTO LINGUISTICA, PORT. LING. CLASSICAS","Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,31376,ATIVO
+414844,LETRAS - LÍNGUA PORTUGUESA E RESPECTIVA LITERATURA,LETRAS - LINGUA PORTUGUESA E RESPECTIVA LITERATURA,Darcy Ribeiro,"DEPTO LINGUISTICA, PORT. LING. CLASSICAS","Lingüística, Letras e Artes",Licenciado,Presencial,Matutino e Vespertino,34644,ATIVO
+414845,LETRAS - LÍNGUA PORTUGUESA E RESPECTIVA LITERATURA,LETRAS - LINGUA PORTUGUESA E RESPECTIVA LITERATURA,Darcy Ribeiro,"DEPTO LINGUISTICA, PORT. LING. CLASSICAS","Lingüística, Letras e Artes",Licenciado,Presencial,Noturno,162,ATIVO
+414848,LETRAS - PORTUGUÊS DO BRASIL COMO SEGUNDA LÍNGUA,LETRAS - PORTUGUES DO BRASIL COMO SEGUNDA LINGUA,Darcy Ribeiro,"DEPTO LINGUISTICA, PORT. LING. CLASSICAS","Lingüística, Letras e Artes",Licenciado,Presencial,Matutino e Vespertino,44377,ATIVO
+414849,LÍNGUA DE SINAIS BRASILEIRA -PORTUGUÊS COMO SEGUNDA LÍNGUA,LINGUA DE SINAIS BRASILEIRA - PORTUGUES COMO SEGUNDA LINGUA,Darcy Ribeiro,"DEPTO LINGUISTICA, PORT. LING. CLASSICAS","Lingüística, Letras e Artes",Licenciado,Presencial,Matutino e Vespertino,1349598,ATIVO
+414862,ENGENHARIA QUÍMICA,ENGENHARIA QUIMICA,Darcy Ribeiro,INSTITUTO DE QUÍMICA,Engenharias,Bacharel,Presencial,Matutino e Vespertino,1192414,ATIVO
+414870,QUÍMICA,QUIMICA,Darcy Ribeiro,INSTITUTO DE QUÍMICA,Ciências Exatas e da Terra,Bacharel,Presencial,Matutino e Vespertino,300118,ATIVO
+414871,QUÍMICA,QUIMICA,Darcy Ribeiro,INSTITUTO DE QUÍMICA,Ciências Exatas e da Terra,Licenciado,Presencial,Noturno,159,ATIVO
+414873,QUÍMICA TECNOLÓGICA,QUIMICA TECNOLOGICA,Darcy Ribeiro,INSTITUTO DE QUÍMICA,Ciências Exatas e da Terra,Bacharel,Presencial,Matutino e Vespertino,1140082,ATIVO
+414881,EDUCAÇÃO DO CAMPO - CIÊNCIAS DA NATUREZA,EDUCACAO DO CAMPO - CIENCIAS DA NATUREZA,Planaltina,FACULDADE DE PLANALTINA,Ciências Humanas,Licenciado,Presencial,Matutino e Vespertino,112176,ATIVO
+414882,EDUCAÇÃO DO CAMPO - CIÊNCIAS DA NATUREZA E MATEMÁTICA,EDUCACAO DO CAMPO - CIENCIAS DA NATUREZA E MATEMATICA,Planaltina,FACULDADE DE PLANALTINA,Ciências Humanas,Licenciado,Presencial,Matutino e Vespertino,112176,ATIVO
+414885,"EDUCAÇÃO DO CAMPO - LINGUAGENS, ARTES E LITERATURA","EDUCACAO DO CAMPO - LINGUAGENS, ARTES E LITERATURA",Planaltina,FACULDADE DE PLANALTINA,Ciências Humanas,Licenciado,Presencial,Matutino e Vespertino,112176,ATIVO
+414886,EDUCAÇÃO DO CAMPO - MATEMÁTICA,EDUCACAO DO CAMPO - MATEMATICA,Planaltina,FACULDADE DE PLANALTINA,Outra,Licenciado,Presencial,Matutino e Vespertino,112176,ATIVO
+414888,GESTÃO AMBIENTAL,GESTAO AMBIENTAL,Planaltina,FACULDADE DE PLANALTINA,Ciências Sociais Aplicadas,Bacharel,Presencial,Noturno,112792,ATIVO
+414889,GESTÃO DO AGRONEGÓCIO,GESTAO DO AGRONEGOCIO,Planaltina,FACULDADE DE PLANALTINA,Ciências Exatas e da Terra,Bacharel,Presencial,Matutino e Vespertino,92262,ATIVO
+414892,CIÊNCIA POLÍTICA,CIENCIA POLITICA,Darcy Ribeiro,INSTITUTO DE CIÊNCIA POLÍTICA,Ciências Humanas,Bacharel,Presencial,Matutino e Vespertino,156,ATIVO
+414899,RELAÇÕES INTERNACIONAIS,RELACOES INTERNACIONAIS,Darcy Ribeiro,INSTITUTO DE RELAÇÕES INTERNACIONAIS,Ciências Humanas,Bacharel,Presencial,Matutino e Vespertino,128,ATIVO
+414902,ENFERMAGEM,ENFERMAGEM,Ceilândia,FACULDADE DE CEILÂNDIA,Ciências da Saúde,Enfermeiro,Presencial,Matutino e Vespertino,112818,ATIVO
+414906,FARMÁCIA,FARMACIA,Ceilândia,FACULDADE DE CEILÂNDIA,Ciências da Saúde,Bacharel,Presencial,Matutino e Vespertino,112794,ATIVO
+414908,FISIOTERAPIA,FISIOTERAPIA,Ceilândia,FACULDADE DE CEILÂNDIA,Ciências da Saúde,Bacharel,Presencial,Matutino e Vespertino,112796,ATIVO
+414909,FONOAUDIOLOGIA,FONOAUDIOLOGIA,Ceilândia,FACULDADE DE CEILÂNDIA,Ciências da Saúde,Bacharel,Presencial,Matutino e Vespertino,1192419,ATIVO
+414912,SAÚDE COLETIVA,SAUDE COLETIVA,Ceilândia,FACULDADE DE CEILÂNDIA,Ciências da Saúde,Bacharel,Presencial,Matutino e Vespertino,112804,ATIVO
+414914,TERAPIA OCUPACIONAL,TERAPIA OCUPACIONAL,Ceilândia,FACULDADE DE CEILÂNDIA,Ciências da Saúde,Bacharel,Presencial,Matutino e Vespertino,112816,ATIVO
+414915,ENGENHARIA,ENGENHARIA,Gama,FACULDADE DO GAMA,Outra,Bacharel,Presencial,Matutino e Vespertino,5000587,ATIVO
+414916,ENGENHARIA AEROESPACIAL,ENGENHARIA AEROESPACIAL,Gama,FACULDADE DO GAMA,Engenharias,Bacharel,Presencial,Matutino e Vespertino,1269978,ATIVO
+414919,ENGENHARIA AUTOMOTIVA,ENGENHARIA AUTOMOTIVA,Gama,FACULDADE DO GAMA,Outra,Bacharel,Presencial,Matutino e Vespertino,112889,ATIVO
+414922,ENGENHARIA DE ENERGIA,ENGENHARIA DE ENERGIA,Gama,FACULDADE DO GAMA,Engenharias,Bacharel,Presencial,Matutino e Vespertino,112872,ATIVO
+414924,ENGENHARIA DE SOFTWARE,ENGENHARIA DE SOFTWARE,Gama,FACULDADE DO GAMA,Engenharias,Bacharel,Presencial,Matutino e Vespertino,112891,ATIVO
+414926,ENGENHARIA ELETRÔNICA,ENGENHARIA ELETRONICA,Gama,FACULDADE DO GAMA,Engenharias,Bacharel,Presencial,Matutino e Vespertino,112887,ATIVO
+414931,ARQUIVOLOGIA,ARQUIVOLOGIA,Darcy Ribeiro,FACULDADE DE CIÊNCIA DA INFORMAÇÃO,Ciências Sociais Aplicadas,Bacharel,Presencial,Noturno,157,ATIVO
+414940,BIBLIOTECONOMIA,BIBLIOTECONOMIA,Darcy Ribeiro,FACULDADE DE CIÊNCIA DA INFORMAÇÃO,Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,146,ATIVO
+414960,PSICOLOGIA,PSICOLOGIA,Darcy Ribeiro,INSTITUTO DE PSICOLOGIA,Ciências Humanas,Bacharel,Presencial,Matutino e Vespertino,22844,ATIVO
+414961,PSICOLOGIA,PSICOLOGIA,Darcy Ribeiro,INSTITUTO DE PSICOLOGIA,Ciências Humanas,Licenciado,Presencial,Matutino e Vespertino,44376,ATIVO
+414962,PSICOLOGIA,PSICOLOGIA,Darcy Ribeiro,INSTITUTO DE PSICOLOGIA,Ciências Humanas,Psicólogo,Presencial,Matutino e Vespertino,26033,ATIVO
+414966,DESENHO INDUSTRIAL - PROGRAMAÇÃO VISUAL,DESENHO INDUSTRIAL - PROGRAMACAO VISUAL,Darcy Ribeiro,DEPARTAMENTO DE DESIGN (11.01.01.14.04),Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,34992,ATIVO
+414970,DESIGN - PROGRAMAÇÃO VISUAL,DESIGN - PROGRAMACAO VISUAL,Darcy Ribeiro,DEPARTAMENTO DE DESIGN (11.01.01.14.04),Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,34992,ATIVO
+414971,DESIGN - PROJETO DO PRODUTO,DESIGN - PROJETO DO PRODUTO,Darcy Ribeiro,DEPARTAMENTO DE DESIGN (11.01.01.14.04),Ciências Sociais Aplicadas,Bacharel,Presencial,Matutino e Vespertino,26978,ATIVO
+434774,ARTES VISUAIS,ARTES VISUAIS,Darcy Ribeiro,INSTITUTO DE ARTES,"Lingüística, Letras e Artes",Licenciado,A Distância,Matutino e Vespertino,112158,ATIVO
+694213,TEATRO,TEATRO,Darcy Ribeiro,INSTITUTO DE ARTES,Outra,Licenciado,A Distância,Matutino e Vespertino,112166,ATIVO
+702695,CIÊNCIAS SOCIAIS,CIENCIAS SOCIAIS,Darcy Ribeiro,DEPARTAMENTO DE SOCIOLOGIA,Outra,Licenciado,Presencial,Matutino e Vespertino,44418,ATIVO
+702696,ARTES CÊNICAS,ARTES CENICAS,Darcy Ribeiro,DEPTO ARTES CÊNICAS,"Lingüística, Letras e Artes",Licenciado,Presencial,Noturno,122198,ATIVO
+702698,MÚSICA,MUSICA,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,33209,INATIVO
+702700,HISTÓRIA,HISTORIA,Darcy Ribeiro,DEPTO HISTÓRIA,Ciências Humanas,Bacharel,Presencial,Matutino e Vespertino,33205,ATIVO
+702701,LETRAS - LÍNGUA INGLESA E RESPECTIVA LITERATURA,LETRAS - LINGUA INGLESA E RESPECTIVA LITERATURA,Darcy Ribeiro,DEPTO LÍNGUAS ESTRANGEIRAS E TRADUÇÃO,Outra,Licenciado,Presencial,Matutino e Vespertino,29693,ATIVO
+702702,CIÊNCIAS NATURAIS,CIENCIAS NATURAIS,Planaltina,FACULDADE DE PLANALTINA,Outra,Licenciado,Presencial,Matutino e Vespertino,112790,ATIVO
+702703,CIÊNCIAS NATURAIS,CIENCIAS NATURAIS,Planaltina,FACULDADE DE PLANALTINA,Outra,Licenciado,Presencial,Noturno,92267,ATIVO
+702704,MUSEOLOGIA,MUSEOLOGIA,Darcy Ribeiro,FACULDADE DE CIÊNCIA DA INFORMAÇÃO,Outra,Bacharel,Presencial,Matutino e Vespertino,122218,ATIVO
+1841275,MÚSICA - TROMPA,MUSICA - TROMPA,Darcy Ribeiro,DEPTO MÚSICA,"Lingüística, Letras e Artes",Bacharel,Presencial,Matutino e Vespertino,26035,ATIVO

@@ -51,3 +51,18 @@ def normalizar_natureza(texto: str) -> str:
     if valor not in ("OBRIGATORIA", "OPTATIVA"):
         raise ValueError(f"Natureza curricular desconhecida: {texto!r}")
     return valor
+
+
+PSEUDONIMO_DOCENTE = "DOCENTE-"
+
+
+def docentes_conferem(no_banco: list[str], no_lote: list[str]) -> bool:
+    """A turma do banco tem os mesmos docentes que o lote?
+
+    Depois do descarte LGPD (V014), os nomes no banco viram DOCENTE-<id> e não
+    batem mais com o lote original. Nesse caso só dá para conferir a quantidade
+    de docentes; exigir os nomes faria o loader recusar todo lote reprocessado.
+    """
+    if any(n.startswith(PSEUDONIMO_DOCENTE) for n in no_banco):
+        return len(no_banco) == len(no_lote)
+    return sorted(no_banco) == sorted(no_lote)

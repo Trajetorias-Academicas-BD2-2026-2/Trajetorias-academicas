@@ -36,7 +36,7 @@ from datetime import date
 import psycopg
 
 import config
-from parsing import extrair_horario, inferir_turno, normalizar_natureza, parse_docentes
+from parsing import docentes_conferem, extrair_horario, inferir_turno, normalizar_natureza, parse_docentes
 from semestres import encerrado_em, ler_calendario, parse_semestre, rotulo
 
 ARQUIVOS = [
@@ -332,8 +332,9 @@ def load(conn: psycopg.Connection) -> Counter:
                 if turno_banco != turno:
                     divergir("turma", chave_turma, "turno", turno_banco, turno)
                     iguais = False
-                if sorted(docentes_banco) != sorted(docentes):
-                    divergir("turma", chave_turma, "docentes", " , ".join(docentes_banco), " , ".join(sorted(docentes)))
+                if not docentes_conferem(docentes_banco, docentes):
+                    # Nunca grava nomes de docente no CSV de divergências (LGPD): só a quantidade.
+                    divergir("turma", chave_turma, "docentes", f"{len(docentes_banco)} docente(s)", f"{len(docentes)} docente(s)")
                     iguais = False
                 if iguais:
                     stats["turma: idêntica (reprocessamento)"] += 1

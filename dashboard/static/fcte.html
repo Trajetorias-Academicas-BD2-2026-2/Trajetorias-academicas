@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCTE · Reservas · Trajetórias UnB</title>
+<meta name="description" content="Quantos lugares as turmas da UnB guardam para cada curso de engenharia do Campus Gama, de 2022 a 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --noite: #14213D;
+  --noite-2: #1C2C50;
+  --noite-3: #26385F;
+  --giz: #F4F6FB;
+  --giz-2: #E6EAF3;
+  --texto-claro: #F4F6FB;
+  --texto-claro-2: #B9C3D9;
+  --texto-escuro: #14213D;
+  --texto-escuro-2: #4E5B78;
+  --soft: #4C8DFF;
+  --aero: #9B7BFF;
+  --auto: #FF7A59;
+  --elet: #2BC4A9;
+  --energ: #FFC145;
+  --livre: #5C6A8A;
+  --livre-claro: #C9D0DF;
+  --fcte: #4C8DFF;
+  --mat: #FF7A59;
+  --fis: #FFC145;
+  --ganho: #2BC4A9;
+  --perda: #FF7A59;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --corpo: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--noite); color: var(--texto-claro); font: 400 18px/1.55 var(--corpo); }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--energ); outline-offset: 3px; border-radius: 8px; }
+
+/* ---------- estrutura das cenas ---------- */
+.cena { min-height: 100svh; padding: clamp(64px, 10vh, 120px) 24px; display: grid; align-content: center; position: relative; overflow: hidden; }
+.cena.clara { background: var(--giz); color: var(--texto-escuro); }
+.cena.media { background: var(--noite-2); }
+.miolo { width: 100%; max-width: 1120px; margin: 0 auto; }
+.marca-cena { font: 600 15px/1 var(--corpo); color: var(--texto-claro-2); display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.clara .marca-cena { color: var(--texto-escuro-2); }
+.marca-cena b { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--energ); color: var(--noite); font-family: var(--display); font-size: 15px; }
+.titulo { font-weight: 800; font-size: clamp(34px, 5.4vw, 64px); line-height: 1.04; letter-spacing: -.025em; max-width: 18ch; }
+.lead { font-size: clamp(19px, 1.9vw, 23px); color: var(--texto-claro-2); max-width: 46ch; margin-top: 18px; }
+.clara .lead { color: var(--texto-escuro-2); }
+.frase-final { margin-top: 36px; font: 700 clamp(22px, 2.6vw, 30px)/1.25 var(--display); max-width: 34ch; letter-spacing: -.01em; }
+.frase-final em { font-style: normal; padding: 0 .15em; border-radius: 6px; }
+
+/* entrada das cenas */
+.entra { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+.visivel .entra { opacity: 1; transform: none; }
+.visivel .entra.d1 { transition-delay: .15s; } .visivel .entra.d2 { transition-delay: .35s; } .visivel .entra.d3 { transition-delay: .6s; }
+
+/* ---------- abertura ---------- */
+.abertura { background: radial-gradient(120% 90% at 80% 10%, #2A3F70 0%, var(--noite) 60%); }
+.abertura .miolo { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 40px; align-items: center; }
+.abertura .titulo { font-size: clamp(40px, 6.4vw, 84px); max-width: 13ch; }
+.abertura .titulo span { color: var(--energ); }
+.selo-topo { display: inline-flex; gap: 10px; align-items: center; font-size: 15px; color: var(--texto-claro-2); margin-bottom: 26px; }
+.selo-topo i { width: 9px; height: 9px; border-radius: 50%; background: var(--elet); box-shadow: 0 0 0 5px rgba(43,196,169,.18); }
+.descer { margin-top: 40px; display: inline-flex; align-items: center; gap: 12px; background: var(--energ); color: var(--noite); font-weight: 700; padding: 15px 24px; border-radius: 999px; text-decoration: none; transition: transform .2s; }
+.descer:hover { transform: translateY(-2px); }
+.descer svg { animation: quica 1.6s ease-in-out infinite; }
+@keyframes quica { 50% { transform: translateY(4px); } }
+.predio .traco { fill: none; stroke: var(--texto-claro); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: desenha 2.6s ease forwards .2s; }
+.predio .janela { fill: var(--energ); opacity: 0; animation: acende .4s ease forwards; }
+.predio .chao { stroke: var(--texto-claro-2); stroke-width: 2; }
+@keyframes desenha { to { stroke-dashoffset: 0; } }
+@keyframes acende { to { opacity: .9; } }
+
+/* ---------- cadeiras ---------- */
+.cad { transform-box: fill-box; transform-origin: 50% 100%; }
+.caindo .cad { opacity: 0; animation: cai .55s cubic-bezier(.3,1.4,.5,1) forwards; }
+@keyframes cai { from { opacity: 0; transform: translateY(-26px) scale(.7); } to { opacity: 1; transform: none; } }
+
+/* cena 1: a sala explicativa */
+.sala-explica { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.quadro { background: var(--noite-2); border-radius: 22px; padding: 22px; box-shadow: 0 30px 60px -30px rgba(20,33,61,.5); }
+.quadro .lousa { background: #1E5A4C; color: #E9F5EF; border-radius: 10px; padding: 12px 16px; font: 600 16px/1.3 var(--display); border: 6px solid #8C6A43; margin-bottom: 18px; }
+.legenda-cads { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font-size: 15px; color: var(--texto-claro-2); }
+.legenda-cads span { display: inline-flex; align-items: center; gap: 8px; }
+.legenda-cads i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.passos { display: grid; gap: 22px; margin-top: 30px; }
+.passo { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+.passo .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--giz-2); }
+.passo p { font-size: 18px; } .passo strong { display: block; font-family: var(--display); font-size: 20px; margin-bottom: 2px; }
+
+/* cenas 2 e 3: as cinco salas */
+.salas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin-top: 44px; align-items: end; }
+.sala { background: var(--noite-2); border-radius: 18px; padding: 16px 14px 14px; display: grid; gap: 10px; position: relative; border: 1px solid rgba(255,255,255,.06); }
+.cena.media .sala { background: var(--noite-3); }
+.sala .nome { font: 700 18px/1.1 var(--display); display: flex; align-items: center; gap: 8px; }
+.sala .nome i { width: 10px; height: 10px; border-radius: 50%; }
+.sala .num { font: 800 clamp(30px, 3.4vw, 44px)/1 var(--display); letter-spacing: -.02em; }
+.sala .num small { font: 500 14px/1 var(--corpo); color: var(--texto-claro-2); margin-left: 4px; letter-spacing: 0; }
+.sala svg { width: 100%; height: auto; }
+.sala .selo { position: absolute; top: -14px; right: 12px; font: 800 15px/1 var(--display); padding: 8px 11px; border-radius: 999px; color: var(--noite); transform: scale(0) rotate(-8deg); transition: transform .5s cubic-bezier(.3,1.6,.5,1) 1.6s; }
+.visivel .sala .selo { transform: scale(1) rotate(-4deg); }
+.escala-nota { margin-top: 18px; font-size: 15px; color: var(--texto-claro-2); display: flex; align-items: center; gap: 8px; }
+
+/* cena 4: linha do tempo */
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.chip { border: 2px solid transparent; background: var(--giz-2); color: var(--texto-escuro); border-radius: 999px; padding: 9px 16px 9px 12px; font-weight: 600; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; transition: transform .15s, background .2s; }
+.chip i { width: 12px; height: 12px; border-radius: 50%; }
+.chip:hover { transform: translateY(-1px); }
+.chip[aria-pressed="true"] { background: var(--texto-escuro); color: var(--giz); }
+.linha-tempo { margin-top: 26px; position: relative; }
+.linha-tempo .valor-ponto { font: 800 22px/1 var(--display); }
+.trilha { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.resumo-tempo { margin-top: 18px; font-size: 19px; color: var(--texto-escuro-2); max-width: 60ch; min-height: 3.2em; }
+.resumo-tempo b { color: var(--texto-escuro); }
+
+/* cena 5: de onde vêm */
+.origem { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; margin-top: 40px; }
+.predios svg { width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto; }
+.fileiras { display: grid; gap: 18px; }
+.fileira { display: grid; grid-template-columns: 116px minmax(0, 1fr) 64px; align-items: center; gap: 14px; }
+.fileira .rot { font: 700 17px/1.1 var(--display); }
+.fileira .barra { display: flex; height: 30px; border-radius: 9px; overflow: hidden; background: var(--noite-3); }
+.fileira .barra span { height: 100%; width: 0; transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
+.fileira .fora { font: 700 17px/1.1 var(--display); text-align: right; }
+.fileira .fora small { display: block; font: 500 12px/1.2 var(--corpo); color: var(--texto-claro-2); }
+.legenda-origem { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; font-size: 15px; color: var(--texto-claro-2); }
+.legenda-origem span { display: inline-flex; align-items: center; gap: 8px; }
+.legenda-origem i { width: 14px; height: 14px; border-radius: 4px; }
+
+/* cena 6: as que ficaram de fora */
+.cobertura { display: grid; gap: 20px; margin-top: 40px; }
+.cob { display: grid; grid-template-columns: 140px minmax(0, 1fr) 150px; gap: 16px; align-items: center; }
+.cob .rot { font: 700 18px/1.1 var(--display); }
+.cob .cartas { display: flex; flex-wrap: wrap; gap: 4px; }
+.cob .carta { width: 14px; height: 18px; border-radius: 3px; background: var(--livre-claro); transition: background .5s; }
+.cob .carta.acesa { background: var(--cor); }
+.cob .txt { font-size: 16px; color: var(--texto-escuro-2); }
+.cob .txt b { font: 800 22px/1 var(--display); color: var(--texto-escuro); display: block; }
+
+/* cena 7: explore */
+.cards-curso { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 30px; }
+.card-curso { border: 2px solid rgba(255,255,255,.08); background: var(--noite-2); border-radius: 18px; padding: 16px; text-align: left; display: grid; gap: 10px; transition: transform .2s, border-color .2s, background .2s; }
+.card-curso:hover { transform: translateY(-3px); }
+.card-curso[aria-pressed="true"] { border-color: var(--cor); background: var(--noite-3); }
+.card-curso .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in oklab, var(--cor) 22%, transparent); color: var(--cor); }
+.card-curso strong { font: 700 18px/1.15 var(--display); }
+.card-curso small { color: var(--texto-claro-2); font-size: 14px; }
+.painel-curso { margin-top: 26px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.bloco { background: var(--noite-2); border-radius: 22px; padding: 26px; min-width: 0; }
+.bloco h3 { font-size: 22px; margin-bottom: 6px; }
+.bloco .sub { color: var(--texto-claro-2); font-size: 16px; margin-bottom: 16px; }
+.historia { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.historia .fato { background: var(--noite-2); border-radius: 22px; padding: 24px; }
+.historia .fato b { display: block; font: 800 clamp(32px, 3.6vw, 46px)/1 var(--display); color: var(--cor); margin-bottom: 8px; letter-spacing: -.02em; }
+.historia .fato p { color: var(--texto-claro-2); font-size: 17px; }
+.mov { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mov li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.03); }
+.mov li .seta { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; }
+.mov li .seta.sobe { background: rgba(43,196,169,.16); color: var(--ganho); }
+.mov li .seta.desce { background: rgba(255,122,89,.16); color: var(--perda); }
+.mov li .nm { overflow-wrap: anywhere; font-size: 16px; }
+.mov li .q { font: 700 16px/1 var(--display); white-space: nowrap; }
+.atencao { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.atencao li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255,193,69,.07); border-left: 4px solid var(--energ); font-size: 16px; }
+.atencao li .q { font: 700 16px/1.2 var(--display); white-space: nowrap; }
+.atencao li small { display: block; color: var(--texto-claro-2); font-size: 14px; }
+.vazio { color: var(--texto-claro-2); font-size: 16px; }
+
+/* rodapé */
+.rodape { background: var(--giz); color: var(--texto-escuro); padding: 70px 24px 60px; }
+.rodape .miolo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; }
+.rodape h3 { font-size: 20px; margin-bottom: 8px; }
+.rodape p { color: var(--texto-escuro-2); font-size: 16px; }
+.rodape a { color: var(--texto-escuro); font-weight: 600; }
+.rodape .definicoes { grid-column: 1 / -1; }
+.rodape dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 28px; }
+.rodape dt { font: 700 16px/1.3 var(--display); }
+.rodape dd { margin: 2px 0 0; color: var(--texto-escuro-2); font-size: 15px; }
+.rodape dd small { display: block; margin-top: 4px; font-size: 13px; }
+.creditos { max-width: 1120px; margin: 40px auto 0; padding-top: 22px; border-top: 1px solid var(--giz-2); font-size: 14px; color: var(--texto-escuro-2); }
+
+/* dica flutuante */
+.dica { position: fixed; z-index: 10; pointer-events: none; background: var(--giz); color: var(--texto-escuro); padding: 8px 12px; border-radius: 10px; font-size: 15px; font-weight: 600; box-shadow: 0 12px 30px -10px rgba(0,0,0,.45); opacity: 0; transition: opacity .12s; max-width: 260px; }
+.dica.on { opacity: 1; }
+
+/* progresso */
+.progresso { position: fixed; top: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--soft), var(--elet), var(--energ)); width: 0; z-index: 20; }
+
+.erro { padding: 120px 24px; text-align: center; font-size: 20px; }
+
+@media (max-width: 900px) {
+  .abertura .miolo, .sala-explica, .origem, .painel-curso { grid-template-columns: minmax(0, 1fr); }
+  .salas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards-curso { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .historia { grid-template-columns: minmax(0, 1fr); }
+  .rodape .miolo { grid-template-columns: minmax(0, 1fr); }
+  .cob { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 520px) {
+  body { font-size: 17px; }
+  .cena { padding: 56px 16px; }
+  .salas { gap: 12px; }
+  .fileira { grid-template-columns: 104px minmax(0, 1fr) 50px; gap: 8px; }
+  .fileira .rot { font-size: 15px; }
+  .card-curso { padding: 12px; }
+  .bloco, .historia .fato { padding: 20px; }
+}
+/* modo estático (?modo=estatico): tudo no estado final, para revisar ou imprimir */
+.estatico .cena { min-height: auto; padding-top: 72px; padding-bottom: 72px; }
+.estatico .entra { opacity: 1; transform: none; transition: none; }
+.estatico *, .estatico *::before, .estatico *::after { animation-duration: .001s !important; animation-delay: 0s !important; transition-duration: .001s !important; transition-delay: 0s !important; }
+@media print { .cena { min-height: auto; break-inside: avoid; } .progresso, .descer { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001s !important; animation-delay: 0s !important; transition-duration: .001s !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+}
+
+/* header compartilhado com o portal (index.html) */
+.topo { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: rgba(20,33,61,.92); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.07); }
+.topo .miolo-topo { display: flex; align-items: center; gap: 20px; padding: 12px 24px; max-width: 1200px; margin: 0 auto; flex-wrap: wrap; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--texto-claro); font: 800 20px/1 var(--display); letter-spacing: -.01em; white-space: nowrap; }
+.logo svg { color: var(--energ); }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav a { text-decoration: none; padding: 8px 12px; border-radius: 999px; font-weight: 600; font-size: 15px; color: var(--texto-claro-2); white-space: nowrap; }
+.nav a:hover { color: var(--texto-claro); background: rgba(255,255,255,.06); }
+.nav a[aria-current="page"] { color: var(--noite); background: var(--energ); }
+.topo .buscar { margin-left: auto; text-decoration: none; font-size: 15px; font-weight: 600; color: var(--texto-claro-2); border: 2px solid rgba(255,255,255,.12); border-radius: 999px; padding: 8px 16px; }
+.topo .buscar:hover { border-color: var(--energ); color: var(--texto-claro); }
+.progresso { z-index: 31; }
+@media (max-width: 560px) { .topo .miolo-topo { padding: 10px 16px; gap: 10px; } .nav a { padding: 6px 9px; font-size: 14px; } .topo .buscar { display: none; } }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="miolo-topo">
+    <a class="logo" href="index.html" aria-label="Trajetórias UnB, início">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 1 9l11 6 9-4.9V17h2V9zM5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8z"/></svg>
+      Trajetórias UnB
+    </a>
+    <nav class="nav" aria-label="Seções">
+      <a href="index.html">Início</a>
+      <a href="index.html#/explorar">Todos os cursos</a>
+      <a href="fcte.html" aria-current="page">FCTE · Reservas</a>
+      <a href="index.html#/sobre">Sobre os dados</a>
+    </nav>
+    <a class="buscar" href="index.html#/campus/Gama">Ver as trajetórias do Campus Gama →</a>
+  </div>
+</header>
+<div class="progresso" id="progresso" aria-hidden="true"></div>
+<div class="dica" id="dica" role="status"></div>
+
+<!-- ilustrações reutilizáveis -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="cadeira" viewBox="0 0 24 28">
+      <rect x="5" y="2" width="14" height="11" rx="3"/>
+      <rect x="3" y="13" width="18" height="5" rx="2"/>
+      <rect x="5" y="18" width="2.6" height="9" rx="1.2"/>
+      <rect x="16.4" y="18" width="2.6" height="9" rx="1.2"/>
+    </symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 8h8v8H8zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
+    <symbol id="i-aviao" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M21 15 13 10V4.5a1.5 1.5 0 0 0-3 0V10l-8 5v2l8-2.5V19l-2.5 2h7.5L13 19v-4.5l8 2.5z"/></symbol>
+    <symbol id="i-carro" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 16v-3l2-5h14l2 5v3zM6 16v2M18 16v2M7 13h.01M17 13h.01"/></symbol>
+    <symbol id="i-raio" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-codigo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></symbol>
+  </defs>
+</svg>
+
+<main id="historia">
+
+  <!-- 0 · abertura -->
+  <section class="cena abertura" id="cap-0">
+    <div class="miolo">
+      <div>
+        <p class="selo-topo entra"><i></i><span id="atualizado">Dados públicos da UnB, de 2022 a 2026</span></p>
+        <h1 class="titulo entra d1">Quantos lugares a UnB guarda para cada <span>engenharia do Gama?</span></h1>
+        <p class="lead entra d2">Toda turma pode guardar lugares para alunos de cursos específicos. Acompanhamos isso por quatro anos, nos cinco cursos de engenharia da FCTE. Esta é a história, em seis cenas.</p>
+        <a class="descer entra d3" href="#cap-1">Começar a história
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M6 13l6 6 6-6"/></svg>
+        </a>
+      </div>
+      <svg class="predio" viewBox="0 0 520 420" role="img" aria-label="Ilustração do prédio da faculdade, com cadeiras na frente">
+        <path class="traco" d="M40 360 V170 L150 110 L260 170 V360 M260 210 H480 V360 M300 210 V150 H440 V210 M40 360 H480 M110 360 v-60 h80 v60"/>
+        <g id="janelas"></g>
+        <line class="chao" x1="10" y1="360" x2="510" y2="360"/>
+        <g id="cads-abertura"></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 1 · o que é -->
+  <section class="cena clara" id="cap-1">
+    <div class="miolo sala-explica">
+      <div>
+        <p class="marca-cena entra"><b>1</b>Antes de tudo</p>
+        <h2 class="titulo entra d1">O que é um lugar guardado?</h2>
+        <div class="passos">
+          <div class="passo entra d2"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 28" fill="#14213D"><use href="#cadeira"/></svg></span>
+            <p><strong>Uma turma tem cadeiras</strong>Cálculo 1 das 8h, por exemplo, pode ter 60 lugares.</p></div>
+          <div class="passo entra d2"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 28" fill="#4C8DFF"><use href="#cadeira"/></svg></span>
+            <p><strong>Parte delas é guardada</strong>A universidade separa alguns lugares para alunos de um curso, como Software ou Energia. O sistema acadêmico da UnB publica esse número.</p></div>
+          <div class="passo entra d3"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="#14213D" stroke-width="2.4" stroke-linecap="round" d="M5 12h14"/></svg></span>
+            <p><strong>Guardado não é ocupado</strong>O número diz quantos lugares ficaram reservados, não quantos alunos se sentaram neles.</p></div>
+        </div>
+      </div>
+      <div class="quadro entra d1" role="img" aria-label="Exemplo de turma com 60 lugares: 18 guardados para Software, 12 para Energia e 30 livres">
+        <div class="lousa">Exemplo: Cálculo 1 · turma das 8h · 60 lugares</div>
+        <svg id="sala-exemplo" viewBox="0 0 400 236" aria-hidden="true"></svg>
+        <div class="legenda-cads">
+          <span><i style="background: var(--soft)"></i>Guardados para Software</span>
+          <span><i style="background: var(--energ)"></i>Guardados para Energia</span>
+          <span><i style="background: var(--livre)"></i>Livres para qualquer curso</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · 2022 -->
+  <section class="cena" id="cap-2">
+    <div class="miolo">
+      <p class="marca-cena entra"><b>2</b>Ponto de partida</p>
+      <h2 class="titulo entra d1">No começo de 2022, era assim</h2>
+      <p class="lead entra d2">Lugares guardados para cada curso nas matérias obrigatórias, no 1º semestre de 2022.</p>
+      <div class="salas" id="salas-2022"></div>
+      <p class="escala-nota entra d3"><svg width="16" height="18" viewBox="0 0 24 28" fill="#B9C3D9" aria-hidden="true"><use href="#cadeira"/></svg>Cada cadeira representa 20 lugares.</p>
+      <p class="frase-final entra d3" id="frase-2022"></p>
+    </div>
+  </section>
+
+  <!-- 3 · 2026 -->
+  <section class="cena media" id="cap-3">
+    <div class="miolo">
+      <p class="marca-cena entra"><b>3</b>Quatro anos depois</p>
+      <h2 class="titulo entra d1">Em 2026, uma sala lotou e as outras esvaziaram</h2>
+      <p class="lead entra d2">Os mesmos cursos, no 1º semestre de 2026. Mesma escala: cada cadeira vale 20 lugares.</p>
+      <div class="salas" id="salas-2026"></div>
+      <p class="frase-final entra d3" id="frase-2026"></p>
+    </div>
+  </section>
+
+  <!-- 4 · semestre a semestre -->
+  <section class="cena clara" id="cap-4">
+    <div class="miolo">
+      <p class="marca-cena entra"><b>4</b>Semestre a semestre</p>
+      <h2 class="titulo entra d1">Como chegamos até aqui</h2>
+      <p class="lead entra d2">Escolha um curso e acompanhe o caminho, do 1º semestre de 2022 ao 1º de 2026.</p>
+      <div class="chips entra d2" id="chips-tempo" role="group" aria-label="Escolher curso"></div>
+      <div class="linha-tempo entra d3" id="linha-tempo"></div>
+      <p class="resumo-tempo" id="resumo-tempo" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 5 · de onde vêm -->
+  <section class="cena" id="cap-5">
+    <div class="miolo">
+      <p class="marca-cena entra"><b>5</b>Quem guarda os lugares</p>
+      <h2 class="titulo entra d1">Nem todo lugar vem da própria faculdade</h2>
+      <p class="lead entra d2">Matérias como Cálculo e Física são dadas por outros departamentos da UnB. Veja de onde vêm os lugares de cada curso, somando os quatro anos.</p>
+      <div class="origem">
+        <div class="predios entra d1">
+          <svg viewBox="0 0 420 260" role="img" aria-label="Três prédios: FCTE, Matemática e Física, que guardam lugares para os cursos">
+            <g fill="none" stroke-width="3" stroke-linejoin="round">
+              <path d="M20 230 V110 L80 80 L140 110 V230 Z" stroke="#4C8DFF" fill="rgba(76,141,255,.12)"/>
+              <path d="M160 230 V130 H260 V230 Z" stroke="#FF7A59" fill="rgba(255,122,89,.12)"/>
+              <path d="M280 230 V150 H400 V230 Z" stroke="#FFC145" fill="rgba(255,193,69,.12)"/>
+            </g>
+            <g font-family="Figtree, sans-serif" font-weight="700" font-size="17" text-anchor="middle">
+              <text x="80" y="254" fill="#F4F6FB">FCTE</text>
+              <text x="210" y="254" fill="#F4F6FB">Matemática</text>
+              <text x="340" y="254" fill="#F4F6FB">Física</text>
+              <text x="80" y="180" fill="#4C8DFF" font-size="30">⚙</text>
+              <text x="210" y="192" fill="#FF7A59" font-size="32">∑</text>
+              <text x="340" y="202" fill="#FFC145" font-size="30">⚛</text>
+            </g>
+            <g id="cads-voando"></g>
+          </svg>
+        </div>
+        <div>
+          <div class="fileiras" id="fileiras"></div>
+          <div class="legenda-origem">
+            <span><i style="background: var(--fcte)"></i>Da própria FCTE</span>
+            <span><i style="background: var(--mat)"></i>Da Matemática</span>
+            <span><i style="background: var(--fis)"></i>Da Física e outros</span>
+          </div>
+        </div>
+      </div>
+      <p class="frase-final entra d3" id="frase-origem"></p>
+    </div>
+  </section>
+
+  <!-- 6 · ficaram de fora -->
+  <section class="cena clara" id="cap-6">
+    <div class="miolo">
+      <p class="marca-cena entra"><b>6</b>O que ficou de fora</p>
+      <h2 class="titulo entra d1">Muitas matérias obrigatórias nunca guardaram um lugar</h2>
+      <p class="lead entra d2">Cada retângulo é uma matéria obrigatória do curso. Os coloridos guardaram lugar pelo menos uma vez entre 2022 e 2026; os cinzas, nunca.</p>
+      <div class="cobertura" id="cobertura"></div>
+      <p class="frase-final entra d3" id="frase-cobertura"></p>
+    </div>
+  </section>
+
+  <!-- 7 · explore -->
+  <section class="cena" id="cap-7">
+    <div class="miolo">
+      <p class="marca-cena entra"><b>7</b>Agora é com você</p>
+      <h2 class="titulo entra d1">Explore o seu curso</h2>
+      <div class="cards-curso entra d2" id="cards-curso" role="group" aria-label="Escolher curso"></div>
+      <div class="painel-curso" id="painel-curso" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape" id="cap-8">
+  <div class="miolo">
+    <div><h3>De onde vêm os números</h3><p>Das páginas públicas de turmas do sistema acadêmico da UnB (SIGAA), consultadas em 28 de setembro de 2026, para os cinco cursos de engenharia do Campus Gama e nove semestres já encerrados.</p></div>
+    <div><h3>O que eles não dizem</h3><p>Lugar guardado não é aluno matriculado, nem o total de vagas da turma. A partir do 2º semestre de 2023 a forma de registrar reservas grandes parece ter mudado; compare esse período com cuidado.</p></div>
+    <div class="definicoes"><h3>Como cada número é calculado</h3><dl id="definicoes"></dl></div>
+    <div><h3>Atualização</h3><p id="rodape-atualizacao">Carregando…</p><p style="margin-top:10px"><a href="https://trajetorias-academicas-bd2-2026-2.github.io/documentation/">Como o projeto foi feito</a> · <a href="https://trajetorias-academicas-bd2-2026-2.github.io/Trajetorias-academicas/catalogo/">Catálogo de dados</a></p></div>
+  </div>
+  <p class="creditos">Observatório de lugares guardados · Squad G2 · Sistemas de Banco de Dados 2 · FCTE/UnB · 2026</p>
+</footer>
+
+<script>
+(() => {
+  const CURSOS = {
+    FGA_SOFT:  { curto: 'Software',     cor: '#4C8DFF', ic: 'i-codigo' },
+    FGA_AERO:  { curto: 'Aeroespacial', cor: '#9B7BFF', ic: 'i-aviao' },
+    FGA_AUTO:  { curto: 'Automotiva',   cor: '#FF7A59', ic: 'i-carro' },
+    FGA_ELET:  { curto: 'Eletrônica',   cor: '#2BC4A9', ic: 'i-chip' },
+    FGA_ENERG: { curto: 'Energia',      cor: '#FFC145', ic: 'i-raio' },
+  };
+  const ORDEM = ['FGA_SOFT', 'FGA_AERO', 'FGA_AUTO', 'FGA_ELET', 'FGA_ENERG'];
+  const POR_CADEIRA = 20;
+  const NS = 'http://www.w3.org/2000/svg';
+  const fmt = n => new Intl.NumberFormat('pt-BR').format(Math.round(n));
+  const estatico = new URLSearchParams(location.search).get('modo') === 'estatico';
+  if (estatico) document.documentElement.classList.add('estatico');
+  const reduz = estatico || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const estado = { d: null, curso: 'FGA_SOFT' };
+
+  const MINUSC = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'para', 'a', 'o', 'à', 'ao', 'na', 'no', 'com']);
+  const titulo = t => t.toLowerCase().split(/\s+/).map((p, i) =>
+    /^(i|ii|iii|iv|v)$/i.test(p) ? p.toUpperCase() : (i && MINUSC.has(p) ? p : p[0].toUpperCase() + p.slice(1))).join(' ');
+  const semestreLongo = s => { const [a, p] = s.split('.'); return `${p}º semestre de ${a}`; };
+  const semestreCurto = s => s.replace('.', '/');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const serie = c => estado.d.serie.filter(s => s.curso_codigo === c);
+  // valor do período inteiro de uma métrica oficial (camada semântica)
+  const total = (c, metrica) => Number((estado.d.totais.find(t => t.curso_codigo === c && t.metrica === metrica) || {}).valor || 0);
+  const nomeCompleto = c => titulo(estado.d.cursos.find(x => x.codigo === c).nome);
+  const el = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+  const vezes = r => `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(r)}×`;
+
+  // ---------- dica ----------
+  const dica = document.getElementById('dica');
+  function ligarDica(alvo, texto) {
+    alvo.addEventListener('pointerenter', () => { dica.textContent = texto; dica.classList.add('on'); });
+    alvo.addEventListener('pointermove', e => { dica.style.left = `${Math.min(e.clientX + 14, innerWidth - 270)}px`; dica.style.top = `${e.clientY + 16}px`; });
+    alvo.addEventListener('pointerleave', () => dica.classList.remove('on'));
+  }
+
+  // ---------- contador ----------
+  function contar(no, alvo, dur = 1400) {
+    if (reduz) { no.textContent = fmt(alvo); return; }
+    const t0 = performance.now();
+    const passo = t => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      no.textContent = fmt(alvo * e);
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
+
+  // ---------- grade de cadeiras ----------
+  function cadeiras(svg, n, cor, colunas, tam, atrasoBase) {
+    const g = el('g', { class: 'caindo' });
+    const passo = Math.max(6, Math.min(40, 900 / n));
+    for (let i = 0; i < n; i++) {
+      const x = (i % colunas) * (tam + 4), y = Math.floor(i / colunas) * (tam * 1.17 + 4);
+      const u = el('use', { href: '#cadeira', x, y, width: tam, height: tam * 1.17, fill: cor, class: 'cad' });
+      u.style.animationDelay = `${atrasoBase + i * passo}ms`;
+      g.append(u);
+    }
+    svg.append(g);
+  }
+
+  // ---------- cena 0 ----------
+  function abertura() {
+    const jan = document.getElementById('janelas');
+    const posicoes = [[70, 200], [120, 200], [170, 200], [210, 200], [70, 250], [170, 250], [210, 250], [300, 240], [345, 240], [390, 240], [435, 240], [300, 290], [345, 290], [390, 290], [435, 290], [330, 170], [370, 170], [410, 170]];
+    posicoes.forEach(([x, y], i) => { const r = el('rect', { class: 'janela', x, y, width: 22, height: 26, rx: 3 }); r.style.animationDelay = `${1.4 + i * .06}s`; jan.append(r); });
+    const g = document.getElementById('cads-abertura');
+    ORDEM.forEach((c, i) => {
+      const u = el('use', { href: '#cadeira', x: 60 + i * 86, y: 372, width: 30, height: 35, fill: CURSOS[c].cor, class: 'cad' });
+      u.style.animation = reduz ? 'none' : `cai .6s cubic-bezier(.3,1.4,.5,1) ${2.2 + i * .15}s both`;
+      g.append(u);
+    });
+  }
+
+  // ---------- cena 1 ----------
+  function salaExemplo() {
+    const svg = document.getElementById('sala-exemplo');
+    const cor = i => (i < 18 ? '#4C8DFF' : i < 30 ? '#FFC145' : '#5C6A8A');
+    // ordem fixa, espalhada, para parecer uma sala de verdade
+    const ordem = [...Array(60).keys()].sort((a, b) => ((a * 37) % 60) - ((b * 37) % 60));
+    const g = el('g', { class: 'caindo', transform: 'translate(8 4)' });
+    ordem.forEach((t, i) => {
+      const u = el('use', { href: '#cadeira', x: (i % 12) * 32, y: Math.floor(i / 12) * 46, width: 24, height: 28, fill: cor(t), class: 'cad' });
+      u.style.animationDelay = `${i * 22}ms`;
+      g.append(u);
+    });
+    svg.append(g);
+  }
+
+  // ---------- cenas 2 e 3 ----------
+  function salas(alvo, semestre, comSelo) {
+    const box = document.getElementById(alvo);
+    box.innerHTML = '';
+    ORDEM.forEach(c => {
+      const s = serie(c), v = s.find(x => x.semestre === semestre).vagas_reservadas;
+      const n = Math.max(1, Math.round(v / POR_CADEIRA));
+      const colunas = 9, linhas = Math.max(4, Math.ceil(n / colunas));
+      const sala = document.createElement('div');
+      sala.className = 'sala entra';
+      sala.innerHTML = `<div class="nome"><i style="background:${CURSOS[c].cor}"></i>${CURSOS[c].curto}</div><div class="num"><span>0</span><small>lugares</small></div>`;
+      const svg = el('svg', { viewBox: `0 0 ${colunas * 22} ${linhas * 25.06}`, 'aria-hidden': 'true' });
+      sala.append(svg);
+      sala.setAttribute('role', 'img');
+      sala.setAttribute('aria-label', `${nomeCompleto(c)}: ${fmt(v)} lugares guardados no ${semestreLongo(semestre)}`);
+      sala.dataset.n = n; sala.dataset.v = v; sala.dataset.cor = CURSOS[c].cor;
+      if (comSelo) {
+        const r = v / s[0].vagas_reservadas;
+        const selo = document.createElement('span');
+        selo.className = 'selo';
+        selo.style.background = r >= 1 ? 'var(--elet)' : 'var(--auto)';
+        selo.textContent = r >= 1.95 ? `${vezes(r)} mais` : `${r >= 1 ? '+' : '−'}${Math.round(Math.abs(r - 1) * 100)}%`;
+        sala.append(selo);
+      }
+      ligarDica(sala, `${nomeCompleto(c)}: ${fmt(v)} lugares guardados no ${semestreLongo(semestre)}`);
+      box.append(sala);
+    });
+  }
+  function animarSalas(alvo) {
+    document.querySelectorAll(`#${alvo} .sala`).forEach((sala, i) => {
+      const svg = sala.querySelector('svg');
+      if (svg.childNodes.length) return;
+      cadeiras(svg, +sala.dataset.n, sala.dataset.cor, 9, 18, 300 + i * 120);
+      contar(sala.querySelector('.num span'), +sala.dataset.v);
+    });
+  }
+  function frasesSalas() {
+    const v = (c, s) => serie(c).find(x => x.semestre === s).vagas_reservadas;
+    document.getElementById('frase-2022').innerHTML =
+      `Software já guardava mais que os outros, mas a diferença era pequena: <em style="background: rgba(76,141,255,.22)">${fmt(v('FGA_SOFT', '2022.1'))}</em> lugares, contra <em style="background: rgba(43,196,169,.22)">${fmt(v('FGA_ELET', '2022.1'))}</em> de Eletrônica.`;
+    const outros = ORDEM.filter(c => c !== 'FGA_SOFT').map(c => v(c, '2026.1'));
+    const r = v('FGA_SOFT', '2026.1') / v('FGA_SOFT', '2022.1');
+    document.getElementById('frase-2026').innerHTML =
+      `Software passou a ter <em style="background: rgba(76,141,255,.28)">${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(r)} vezes mais</em> lugares guardados. Os outros quatro cursos ficaram entre ${fmt(Math.min(...outros))} e ${fmt(Math.max(...outros))}, todos abaixo de 2022.`;
+  }
+
+  // ---------- seleção de curso ----------
+  function botoes(alvoId, classe) {
+    const box = document.getElementById(alvoId);
+    box.innerHTML = '';
+    ORDEM.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = classe; b.dataset.curso = c;
+      b.setAttribute('aria-pressed', c === estado.curso);
+      b.style.setProperty('--cor', CURSOS[c].cor);
+      if (classe === 'chip') b.innerHTML = `<i style="background:${CURSOS[c].cor}"></i>${CURSOS[c].curto}`;
+      else b.innerHTML = `<span class="ic"><svg width="22" height="22" aria-hidden="true"><use href="#${CURSOS[c].ic}"/></svg></span><strong>${CURSOS[c].curto}</strong><small>${fmt(serie(c).at(-1).vagas_reservadas)} lugares em 2026</small>`;
+      b.addEventListener('click', () => escolher(c));
+      box.append(b);
+    });
+  }
+  function escolher(c) {
+    estado.curso = c;
+    document.querySelectorAll('[data-curso]').forEach(b => b.setAttribute('aria-pressed', b.dataset.curso === c));
+    try { localStorage.setItem('lugares.curso', c); } catch (e) {}
+    linhaTempo(); explore();
+  }
+
+  // ---------- cena 4 ----------
+  function linhaTempo() {
+    const box = document.getElementById('linha-tempo');
+    const s = serie(estado.curso), cor = CURSOS[estado.curso].cor;
+    const L = Math.max(box.clientWidth, 320), estreito = L < 600, A = estreito ? 260 : 320;
+    const m = { e: 24, d: 24, t: 50, b: 44 };
+    const max = Math.max(...s.map(x => x.vagas_reservadas)) * 1.12;
+    const x = i => m.e + i * (L - m.e - m.d) / (s.length - 1);
+    const y = v => m.t + (A - m.t - m.b) * (1 - v / max);
+    const svg = el('svg', { viewBox: `0 0 ${L} ${A}`, role: 'img', 'aria-label': `Lugares guardados para ${nomeCompleto(estado.curso)}, semestre a semestre` });
+    svg.style.width = '100%'; svg.style.height = 'auto'; svg.style.overflow = 'visible';
+    const i23 = s.findIndex(p => p.semestre === '2023.2');
+    if (i23 >= 0) {
+      svg.append(el('line', { x1: x(i23), x2: x(i23), y1: m.t - 24, y2: A - m.b, stroke: '#C9D0DF', 'stroke-dasharray': '4 6', 'stroke-width': 2 }));
+      const t = el('text', { x: x(i23) + 8, y: m.t - 12, fill: '#4E5B78', 'font-size': estreito ? 13 : 15, 'font-weight': 600, 'font-family': 'Figtree, sans-serif' });
+      t.textContent = estreito ? 'mudou o registro' : 'aqui a forma de registrar mudou';
+      svg.append(t);
+    }
+    svg.append(el('line', { x1: m.e, x2: L - m.d, y1: A - m.b, y2: A - m.b, stroke: '#C9D0DF', 'stroke-width': 2 }));
+    const d = s.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.vagas_reservadas).toFixed(1)}`).join('');
+    const area = el('path', { d: `${d}L${x(s.length - 1)},${A - m.b}L${x(0)},${A - m.b}Z`, fill: cor, 'fill-opacity': .16 });
+    const trilha = el('path', { d, class: 'trilha', stroke: cor });
+    svg.append(area, trilha);
+    s.forEach((p, i) => {
+      if (!estreito || i % 2 === 0 || i === s.length - 1) {
+        const t = el('text', { x: x(i), y: A - m.b + 28, 'text-anchor': 'middle', fill: '#4E5B78', 'font-size': 14, 'font-family': 'Figtree, sans-serif' });
+        t.textContent = semestreCurto(p.semestre); svg.append(t);
+      }
+      const ponto = el('circle', { cx: x(i), cy: y(p.vagas_reservadas), r: 7, fill: '#F4F6FB', stroke: cor, 'stroke-width': 3 });
+      ligarDica(ponto, `${semestreLongo(p.semestre)}: ${fmt(p.vagas_reservadas)} lugares, em ${fmt(p.turmas_com_reserva)} turmas`);
+      svg.append(ponto);
+    });
+    const ultimo = s.at(-1);
+    [[0, 'start'], [s.length - 1, 'end']].forEach(([i, ancora]) => {
+      const vizinho = s[i === 0 ? 1 : i - 1].vagas_reservadas;
+      const abaixo = vizinho > s[i].vagas_reservadas && y(s[i].vagas_reservadas) + 40 < A - m.b;
+      const t = el('text', { x: x(i), y: y(s[i].vagas_reservadas) + (abaixo ? 34 : -18), 'text-anchor': ancora, class: 'valor-ponto', fill: '#14213D' });
+      t.textContent = fmt(s[i].vagas_reservadas); svg.append(t);
+    });
+    const viajante = el('circle', { r: 11, fill: cor, stroke: '#F4F6FB', 'stroke-width': 4 });
+    svg.append(viajante);
+    box.replaceChildren(svg);
+    const comp = trilha.getTotalLength();
+    const fim = trilha.getPointAtLength(comp);
+    if (reduz) { viajante.setAttribute('cx', fim.x); viajante.setAttribute('cy', fim.y); }
+    else {
+      trilha.style.strokeDasharray = comp; trilha.style.strokeDashoffset = comp;
+      trilha.getBoundingClientRect();
+      trilha.style.transition = 'stroke-dashoffset 1.8s ease';
+      trilha.style.strokeDashoffset = 0;
+      const t0 = performance.now();
+      const anda = t => { const k = Math.min(1, (t - t0) / 1800); const p = trilha.getPointAtLength(comp * k); viajante.setAttribute('cx', p.x); viajante.setAttribute('cy', p.y); if (k < 1) requestAnimationFrame(anda); };
+      requestAnimationFrame(anda);
+    }
+    const pico = s.reduce((a, b) => b.vagas_reservadas > a.vagas_reservadas ? b : a);
+    const vale = s.reduce((a, b) => b.vagas_reservadas < a.vagas_reservadas ? b : a);
+    const r = ultimo.vagas_reservadas / s[0].vagas_reservadas;
+    const variacao = r >= 1.95 ? `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(r)} vezes mais` : r >= 1 ? `${Math.round((r - 1) * 100)}% mais` : `${Math.round((1 - r) * 100)}% menos`;
+    document.getElementById('resumo-tempo').innerHTML =
+      `Em <b>${CURSOS[estado.curso].curto}</b>, 2026 começou com <b>${variacao}</b> lugares guardados do que 2022. ` +
+      (pico.semestre === ultimo.semestre ? 'É o maior valor de toda a série.' : `O ponto mais alto foi no ${semestreLongo(pico.semestre)} (${fmt(pico.vagas_reservadas)}), e o mais baixo, no ${semestreLongo(vale.semestre)} (${fmt(vale.vagas_reservadas)}).`);
+  }
+
+  // ---------- cena 5 ----------
+  function origem() {
+    // lugares por departamento e a parte "de fora" vêm prontos da camada semântica
+    const dados = ORDEM.map(c => {
+      const r = { fcte: 0, mat: 0, fis: 0 };
+      estado.d.origem.filter(o => o.curso_codigo === c).forEach(o => {
+        r[o.unidade === 'FGA' ? 'fcte' : o.unidade === 'MAT' ? 'mat' : 'fis'] += o.valor;
+      });
+      const t = r.fcte + r.mat + r.fis;
+      return { c, ...r, t, fora: total(c, 'participacao_outros_departamentos') };
+    });
+    const pct = v => fmt(100 * v);
+    document.getElementById('fileiras').innerHTML = dados.map(d => `
+      <div class="fileira" role="img" aria-label="${CURSOS[d.c].curto}: ${pct(d.fcte / d.t)}% da FCTE, ${pct(d.mat / d.t)}% da Matemática, ${pct(d.fis / d.t)}% da Física e outros">
+        <span class="rot" style="color:${CURSOS[d.c].cor}">${CURSOS[d.c].curto}</span>
+        <span class="barra">
+          <span style="background:var(--fcte)" data-w="${100 * d.fcte / d.t}" title="Da própria FCTE: ${pct(d.fcte / d.t)}%"></span>
+          <span style="background:var(--mat)" data-w="${100 * d.mat / d.t}" title="Da Matemática: ${pct(d.mat / d.t)}%"></span>
+          <span style="background:var(--fis)" data-w="${100 * d.fis / d.t}" title="Da Física e outros: ${pct(d.fis / d.t)}%"></span>
+        </span>
+        <span class="fora">${pct(d.fora)}%<small>de fora</small></span>
+      </div>`).join('');
+    const maisFora = dados.reduce((a, b) => b.fora > a.fora ? b : a);
+    const menosFora = dados.reduce((a, b) => b.fora < a.fora ? b : a);
+    document.getElementById('frase-origem').innerHTML =
+      `Em <em style="background: color-mix(in oklab, ${CURSOS[maisFora.c].cor} 30%, transparent)">${CURSOS[maisFora.c].curto}</em>, ${pct(maisFora.fora)}% dos lugares vêm de Matemática e Física. Em <em style="background: color-mix(in oklab, ${CURSOS[menosFora.c].cor} 30%, transparent)">${CURSOS[menosFora.c].curto}</em>, só ${pct(menosFora.fora)}%: quase tudo é combinado dentro da própria faculdade.`;
+  }
+  function animarOrigem() {
+    document.querySelectorAll('#fileiras .barra span').forEach(s => { s.style.width = `${s.dataset.w}%`; });
+    const g = document.getElementById('cads-voando');
+    if (g.childNodes.length || reduz) return;
+    [['#4C8DFF', 80, 70], ['#FF7A59', 210, 110], ['#FFC145', 340, 130]].forEach(([cor, x0, y0], k) => {
+      for (let i = 0; i < 3; i++) {
+        const u = el('use', { href: '#cadeira', x: x0 - 10, y: y0, width: 20, height: 23, fill: cor });
+        u.animate([{ transform: 'translate(0,0)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'translate(0,-64px)', opacity: 0 }],
+          { duration: 2400, delay: k * 300 + i * 800, iterations: Infinity, easing: 'ease-in-out' });
+        g.append(u);
+      }
+    });
+  }
+
+  // ---------- cena 6 ----------
+  function cobertura() {
+    const box = document.getElementById('cobertura');
+    const cob = estado.d.cobertura;
+    let pior = null;
+    box.innerHTML = '';
+    ORDEM.forEach(c => {
+      const lista = cob.filter(x => x.curso_codigo === c).sort((a, b) => (b.semestres_com_reserva > 0) - (a.semestres_com_reserva > 0));
+      const com = total(c, 'obrigatorias_cobertas'), noCurriculo = total(c, 'obrigatorias_no_curriculo'), nunca = noCurriculo - com;
+      if (!pior || nunca / noCurriculo > pior.p) pior = { c, p: nunca / noCurriculo, nunca, total: noCurriculo };
+      const corTexto = c === 'FGA_ENERG' ? '#9A6A00' : c === 'FGA_ELET' ? '#12806D' : CURSOS[c].cor;
+      const linha = document.createElement('div');
+      linha.className = 'cob';
+      linha.style.setProperty('--cor', CURSOS[c].cor);
+      linha.innerHTML = `<span class="rot" style="color:${corTexto}">${CURSOS[c].curto}</span>
+        <span class="cartas" role="img" aria-label="${CURSOS[c].curto}: ${com} de ${noCurriculo} matérias obrigatórias guardaram lugar">${lista.map(x =>
+          `<span class="carta" data-acesa="${x.semestres_com_reserva > 0}" title="${esc(titulo(x.disciplina_nome))}: ${x.semestres_com_reserva > 0 ? `guardou lugar em ${x.semestres_com_reserva} de 9 semestres` : 'nunca guardou lugar para o curso'}"></span>`).join('')}</span>
+        <span class="txt"><b>${nunca} de ${noCurriculo}</b>nunca guardaram lugar</span>`;
+      box.append(linha);
+    });
+    const totalGeral = ORDEM.reduce((a, c) => a + total(c, 'obrigatorias_no_curriculo'), 0);
+    const nuncaTotal = ORDEM.reduce((a, c) => a + total(c, 'obrigatorias_no_curriculo') - total(c, 'obrigatorias_cobertas'), 0);
+    document.getElementById('frase-cobertura').innerHTML =
+      `Somando os cinco cursos, <em style="background: rgba(255,122,89,.2)">${nuncaTotal} das ${totalGeral}</em> matérias obrigatórias nunca guardaram um lugar sequer para o curso que as exige. Em ${CURSOS[pior.c].curto}, são ${pior.nunca} de ${pior.total}.`;
+  }
+  function animarCobertura() {
+    document.querySelectorAll('#cobertura .carta[data-acesa="true"]').forEach((c, i) => {
+      setTimeout(() => c.classList.add('acesa'), reduz ? 0 : 200 + i * 14);
+    });
+  }
+
+  // ---------- cena 7 ----------
+  function explore() {
+    const c = estado.curso, s = serie(c);
+    const linhas = estado.d.disciplinas.filter(d => d.curso_codigo === c && d.obrigatoria);
+    const com = total(c, 'obrigatorias_cobertas'), noCurriculo = total(c, 'obrigatorias_no_curriculo');
+    const ultimo = s.at(-1);
+    const ano = k => Math.floor(k / 10);
+    const mapa = new Map();
+    linhas.forEach(d => {
+      if (![2022, 2025].includes(ano(d.semestre_key))) return;
+      const r = mapa.get(d.disciplina_codigo) || { nome: d.disciplina_nome, a: 0, b: 0 };
+      if (ano(d.semestre_key) === 2022) r.a += d.vagas_reservadas; else r.b += d.vagas_reservadas;
+      mapa.set(d.disciplina_codigo, r);
+    });
+    const difs = [...mapa.values()].map(r => ({ ...r, d: r.b - r.a })).filter(r => r.d);
+    const sobe = difs.filter(r => r.d > 0).sort((a, b) => b.d - a.d).slice(0, 4);
+    const desce = difs.filter(r => r.d < 0).sort((a, b) => a.d - b.d).slice(0, 4);
+    const nomes = new Map(estado.d.cobertura.map(x => [x.disciplina_codigo, x.disciplina_nome]));
+    estado.d.disciplinas.forEach(d => nomes.has(d.disciplina_codigo) || nomes.set(d.disciplina_codigo, d.disciplina_nome));
+    const grandes = estado.d.alertas.filter(a => a.curso_codigo === c);
+    const ultimoSem = grandes.length ? grandes.map(a => a.semestre).sort().at(-1) : null;
+    const grandesUlt = grandes.filter(a => a.semestre === ultimoSem).slice(0, 5);
+    const pctFora = ultimo.participacao_outros || 0;
+    const item = (r, cl) => `<li><span class="seta ${cl}" aria-hidden="true">${cl === 'sobe' ? '↑' : '↓'}</span><span class="nm">${esc(titulo(r.nome))}</span><span class="q" style="color: var(${cl === 'sobe' ? '--ganho' : '--perda'})">${r.d > 0 ? '+' : '−'}${fmt(Math.abs(r.d))} lugares</span></li>`;
+
+    const painel = document.getElementById('painel-curso');
+    painel.style.setProperty('--cor', CURSOS[c].cor);
+    painel.innerHTML = `
+      <div class="historia">
+        <div class="fato"><b>${fmt(ultimo.vagas_reservadas)}</b><p>lugares guardados para ${esc(nomeCompleto(c))} no 1º semestre de 2026, em ${fmt(ultimo.turmas_com_reserva)} turmas.</p></div>
+        <div class="fato"><b>${com} de ${noCurriculo}</b><p>matérias obrigatórias do curso guardaram lugar pelo menos uma vez desde 2022.</p></div>
+        <div class="fato"><b>${fmt(pctFora * 100)}%</b><p>dos lugares de 2026 vêm de matérias de outros departamentos, como Matemática e Física.</p></div>
+      </div>
+      <div class="bloco">
+        <h3>Onde mais mudou</h3>
+        <p class="sub">Lugares guardados em 2025 comparados com 2022, matéria por matéria.</p>
+        ${sobe.length ? `<ul class="mov">${sobe.map(r => item(r, 'sobe')).join('')}</ul>` : ''}
+        ${desce.length ? `<ul class="mov" style="margin-top:10px">${desce.map(r => item(r, 'desce')).join('')}</ul>` : ''}
+        ${!sobe.length && !desce.length ? '<p class="vazio">Nenhuma matéria mudou entre 2022 e 2025.</p>' : ''}
+      </div>
+      <div class="bloco">
+        <h3>Vale conferir antes do próximo semestre</h3>
+        <p class="sub">${ultimoSem ? `Turmas que guardaram 50 lugares ou mais para o curso no ${semestreLongo(ultimoSem)}.` : 'Turmas que guardaram 50 lugares ou mais para o curso.'}</p>
+        ${grandesUlt.length ? `<ul class="atencao">${grandesUlt.map(a => `<li><span>${esc(titulo(nomes.get(a.disciplina_codigo) || a.disciplina_codigo))}</span><span class="q">${fmt(a.vagas_reservadas)} lugares</span></li>`).join('')}</ul>`
+          : '<p class="vazio">Nenhuma turma guardou 50 lugares ou mais para este curso. As reservas são todas pequenas.</p>'}
+      </div>`;
+  }
+
+  // ---------- revelação por rolagem ----------
+  const acoes = {
+    'cap-2': () => animarSalas('salas-2022'),
+    'cap-3': () => animarSalas('salas-2026'),
+    'cap-4': () => linhaTempo(),
+    'cap-5': () => animarOrigem(),
+    'cap-6': () => animarCobertura(),
+  };
+  const feitos = new Set();
+  const obs = new IntersectionObserver(entradas => entradas.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('visivel');
+    const id = e.target.id;
+    if (acoes[id] && !feitos.has(id)) { feitos.add(id); acoes[id](); }
+  }), { threshold: .2 });
+
+  addEventListener('scroll', () => {
+    const h = document.documentElement;
+    document.getElementById('progresso').style.width = `${100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)}%`;
+  }, { passive: true });
+  let espera;
+  addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => estado.d && feitos.has('cap-4') && linhaTempo(), 150); });
+
+  document.getElementById('cap-0').classList.add('visivel');
+  abertura();
+  salaExemplo();
+
+  // Com o servidor do projeto, os dados vêm da API. Na versão publicada no
+  // GitHub Pages não há servidor: o mesmo JSON fica num arquivo ao lado da página.
+  async function carregar() {
+    let falha = 'Não foi possível carregar os dados.';
+    for (const fonte of ['api/observatorio', 'observatorio.json']) {
+      try {
+        const r = await fetch(fonte, { cache: 'no-store' });
+        const j = await r.json();
+        if (r.ok) return j;
+        if (j && j.erro) falha = j.erro;
+      } catch (e) { /* tenta a próxima fonte */ }
+    }
+    throw new Error(falha);
+  }
+
+  carregar().then(j => {
+    estado.d = j;
+    try { const salvo = localStorage.getItem('lugares.curso'); if (CURSOS[salvo]) estado.curso = salvo; } catch (e) {}
+    const p = new URLSearchParams(location.search).get('curso');
+    if (CURSOS[p]) estado.curso = p;
+    const f = j.freshness;
+    if (f) {
+      const quando = new Date(f.mart_processado_em);
+      const dataTxt = quando.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+      const horaTxt = quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('atualizado').textContent = `Atualizado em ${dataTxt}, às ${horaTxt}`;
+      document.getElementById('rodape-atualizacao').textContent = f.atraso_horas <= f.sla_horas
+        ? `Os números foram atualizados em ${dataTxt}, às ${horaTxt}, e já incluem a última coleta.`
+        : `Atenção: a última coleta ainda não aparece aqui. Os números são de ${dataTxt}.`;
+    }
+    const PAINEL = ['lugares_guardados', 'turmas_que_guardaram', 'materias_com_reserva', 'participacao_outros_departamentos', 'cobertura_curricular'];
+    document.getElementById('definicoes').innerHTML = j.definicoes.filter(d => PAINEL.includes(d.metrica)).map(d =>
+      `<div><dt>${esc(d.rotulo)}</dt><dd>${esc(d.descricao)}<small>Definição oficial versão ${d.versao}.</small></dd></div>`).join('');
+    salas('salas-2022', '2022.1', false);
+    salas('salas-2026', '2026.1', true);
+    frasesSalas();
+    botoes('chips-tempo', 'chip');
+    origem();
+    cobertura();
+    botoes('cards-curso', 'card-curso');
+    explore();
+    if (estatico) {
+      document.querySelectorAll('.cena').forEach(s => s.classList.add('visivel'));
+      Object.entries(acoes).forEach(([id, f]) => { feitos.add(id); f(); });
+    } else document.querySelectorAll('.cena, .rodape').forEach(s => obs.observe(s));
+    if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  }).catch(erro => {
+    document.getElementById('historia').insertAdjacentHTML('beforeend',
+      `<p class="erro">${esc(erro.message)} Confira se o sistema foi iniciado (docker compose up) e recarregue a página.</p>`);
+    document.querySelectorAll('.cena').forEach(s => s.classList.add('visivel'));
+  });
+})();
+</script>
+</body>
+</html>

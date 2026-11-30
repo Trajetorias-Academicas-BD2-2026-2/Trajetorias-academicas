@@ -13,5 +13,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# saída do CSV agendado da pauta (opção nula do ETL reverso, E4)
-saida/
+
+# Trajetórias (E5): brutos com dado pessoal pseudonimizado pela UnB e o sal da pseudonimização
+data/brutos/
+.env
+# Indicadores de Trajetória do Inep: ZIPs brutos (~80 MB cada), baixados pelo navegador
+data/inep_trajetoria/
