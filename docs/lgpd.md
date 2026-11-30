@@ -1,10 +1,13 @@
-# Análise de LGPD do que foi construído (E4)
+# Análise de LGPD do que foi construído (E4, ampliada com as trajetórias)
 
 Esta análise olha artefato por artefato, não só o banco. Para cada dado pessoal, responde: onde está, sob que base legal é tratado, por quanto tempo fica, como é descartado e quem pode ver.
 
 ## 1. Inventário
 
-O único dado pessoal coletado é o **nome de docente**, que o SIGAA publica na página de turmas. **Nenhum dado de estudante** foi coletado: nem matrícula, nem nome, nem nota.
+Há dois dados pessoais no projeto:
+
+- **Nome de docente**, que o SIGAA publica na página de turmas (reservas da FCTE, seções 1 a 7).
+- **Trajetória de estudante**, desde o ADR-0008: um vínculo por aluno e curso, vindo dos Dados Abertos da UnB, já pseudonimizado pela universidade e minimizado por nós na coleta. Está na **seção 8**.
 
 | Artefato | Onde | Dado pessoal? | Situação depois da E4 |
 |---|---|---|---|
@@ -15,7 +18,7 @@ O único dado pessoal coletado é o **nome de docente**, que o SIGAA publica na 
 | Delta `analytical/batch/ofertas` (E2) | Armazenamento analítico | **Era sim** (coluna `docentes`) | **Removido na E4**: agora só `qtd_docentes` (minimização). Não vai para o git (`.gitignore`) |
 | Outbox do CDC (`e2_cdc_outbox`), Delta do CDC | Analítico | Não | Captura `reserva_vaga`, `disciplina` e `curriculo_componente`; nenhuma delas tem nome de pessoa |
 | Schema `analytics` (marts, fato, métricas) | Analítico | Não | Nenhuma coluna de pessoa (o catálogo marca `dado_pessoal: false` em cada modelo) |
-| Painel, `observatorio.json` no Pages, Pauta, CSV da pauta | Consumo | Não | Só curso, disciplina, semestre e números |
+| Painel, `observatorio.json` no Pages | Consumo | Não | Só curso, disciplina, semestre e números |
 | Camada vetorial (`ml`) | Analítico | Não | Vetoriza nomes de disciplina e curso |
 | `debug/rejeitados.csv`, `debug/divergencias.csv` | Disco local do pipeline | **Pode ter** | Fora do git (`.gitignore`); apagados junto com o ambiente (`docker compose down -v` não os apaga, apague a pasta `debug/`) |
 | Evidências em `docs/evidencias/` | Repositório público | Não | A evidência do descarte mostra o nome **mascarado** (só a inicial) |
@@ -38,7 +41,7 @@ O único dado pessoal coletado é o **nome de docente**, que o SIGAA publica na 
 |---|---|---|
 | Lote Delta da E2 (`ingestion/batch_to_delta.py`) | coluna `docentes` com os nomes | `qtd_docentes` (só a contagem) |
 | Painel (`dashboard/app.py`) | conectava como `g2`, que lia tudo | papel `painel`, sem acesso a `public` |
-| ETL reverso | conectava como `g2` | papel `etl_reverso`: lê métricas, escreve só a fila |
+| ETL reverso | conectava como `g2` | papel `etl_reverso` (E4); retirado com a Pauta na V017 (ADR-0009) |
 | Auditoria | — | `auditor_lgpd`: conta docentes por id, `permission denied` na coluna `nome` |
 
 Evidência do recorte de coluna: [`e4-acesso.txt`](evidencias/e4-acesso.txt).
@@ -59,7 +62,10 @@ Evidência do recorte de coluna: [`e4-acesso.txt`](evidencias/e4-acesso.txt).
   - **Decisão da Squad:** não reescrever agora, porque a E1 depende do lote para ser reproduzível e a correção da disciplina usa as tags.
   - **Ao fim da retenção:** substituir o lote por uma versão pseudonimizada, reescrever o histórico e avisar a monitoria. Os passos estão descritos aqui, mas não foram executados.
 - **O dado continua público no SIGAA.** A Squad não controla essa fonte. O descarte vale para as nossas cópias.
-- **Depois de pseudonimizar o banco, recarregar o mesmo lote original geraria divergência**, porque os nomes não batem mais com os pseudônimos. O loader recusaria o lote, e esse é o comportamento certo. A recarga, a partir daí, deve usar o lote pseudonimizado.
+- **Recarga depois do descarte (corrigido em 30/11):**
+    - **O defeito:** quando os nomes no banco viravam `DOCENTE-<id>`, o loader comparava esses pseudônimos com os nomes do lote original. Acusava 732 divergências, recusava a carga e quebrava o pipeline. Pior: gravava os nomes reais no `debug/divergencias.csv`.
+    - **A correção:** com docentes pseudonimizados, o loader compara só a quantidade de docentes por turma (`parsing.docentes_conferem`, com teste), e o `divergencias.csv` nunca grava nomes, só quantidades.
+    - **Conferido:** depois de um descarte confirmado, a recarga sai como "idêntica (reprocessamento)".
 
 ## 6. Risco de reidentificação
 
@@ -67,7 +73,7 @@ Duas bases "inofensivas" podem identificar alguém juntas.
 
 | Combinação | Risco | Mitigação |
 |---|---|---|
-| Painel (curso, disciplina, semestre) + oferta pública do SIGAA (turma, horário, docente) | Com turma e horário seria possível saber qual docente teve a reserva | O painel e a Pauta **não mostram turma nem horário**, só agregados por curso, disciplina e semestre |
+| Painel (curso, disciplina, semestre) + oferta pública do SIGAA (turma, horário, docente) | Com turma e horário seria possível saber qual docente teve a reserva | O painel **não mostra turma nem horário**, só agregados por curso, disciplina e semestre |
 | Disciplina com uma única turma no semestre | Com uma turma só, "disciplina × semestre" aponta para a turma e, com o SIGAA, para o docente | O número é sobre vagas reservadas da turma, que a UnB já publica junto com o nome; **não acrescentamos** informação sobre a pessoa. Não publicamos nada sobre desempenho ou carga do docente |
 | Reservas muito pequenas (1–2 vagas) | Em dados de estudantes, valores pequenos permitem reidentificar; aqui não há estudante | Não se aplica a estudantes, porque não há dado deles. Se a plataforma ganhar dado de matrícula, aplicar supressão de células pequenas (k ≥ 5) antes de publicar |
 | Delta do lote com nomes + painel | Existia até a E3 | Eliminado na E4 (`qtd_docentes`) |
@@ -77,3 +83,58 @@ Duas bases "inofensivas" podem identificar alguém juntas.
 - **Pedido de acesso, correção ou eliminação de um docente:** ele pode procurar o encarregado de dados da UnB ou a Squad, pelos contatos no repositório.
 - **O que fazemos:** pseudonimizar o docente em todas as cópias sob nosso controle, usando a mesma função de descarte filtrada pelo id, e registrar o pedido em `operations.descartes`.
 - **Prazo:** 15 dias, por analogia com o art. 19 da LGPD.
+
+## 8. Trajetórias discentes (ADR-0008)
+
+### Inventário
+
+| Artefato | Onde | Dado pessoal? | Tratamento |
+|---|---|---|---|
+| `data/brutos/trajetorias/SIGRA.csv`, `SIGAA.csv` | Disco local de quem coleta, **fora do git** (`.gitignore`) | **Sim**, pseudonimizado pela UnB: código do aluno, data de nascimento, sexo, raça/cor, cota, curso, desfecho | Só para auditar a coleta; apagar depois de gerar o lote (`rm -r data/brutos/`) |
+| `data/brutos/trajetorias/curso_graduacao.csv` | Fora do git | Sim: nome do coordenador de cada curso | O lote descarta a coluna |
+| `data/trajetorias_unb_2025-06-17/vinculos.csv.gz` | Repositório | **Pseudonimizado**: hash do vínculo, faixa etária, sexo, raça/cor, cota, curso, desfecho | Sem código da UnB, sem data de nascimento, sem auxílio detalhado |
+| `trajetoria.vinculo` | OLTP | Pseudonimizado | Insert-only; schema sem acesso para nenhum papel de consumo; teste falha se surgir coluna de nome, nascimento, CPF ou matrícula |
+| `analytics.stg_vinculos`, `analytics.fct_vinculos` | Analítico | Pseudonimizado | **Revogado** do `painel` e dos coordenadores (V016) |
+| `mart_trajetoria_coorte`, `mart_trajetoria_recorte`, `dim_curso_unb` | Analítico | Não: agregados com supressão | Grupo com menos de 10 alunos: todos os números nulos |
+| Portal, `trajetorias.json` no Pages | Consumo | Não | O CI recusa publicar se algum grupo publicado tiver menos de 10 alunos |
+
+### Base legal e finalidade
+
+- **Base legal:**
+  - **LGPD, art. 7º, §§ 3º e 4º:** os dados foram tornados públicos pela UnB no seu portal de Dados Abertos (licença CC-BY), com a finalidade de transparência da gestão acadêmica.
+  - **Art. 7º, IV, e art. 11, II, "c" (estudos por órgão de pesquisa):** raça/cor é dado sensível (art. 5º, II). A UnB já publica esse dado, e nós só o usamos de forma agregada. Isso precisa ser confirmado pelo encarregado de dados antes de qualquer uso institucional.
+- **Finalidade:** mostrar, por curso, quanto tempo leva para se formar e quantos concluem, saem ou trocam de curso, inclusive por cota, para coordenações e futuros estudantes.
+- **O que não fazemos:**
+  - não tentamos reidentificar ninguém;
+  - não cruzamos com outra base de pessoas (o Inep entra só com agregados por curso);
+  - não publicamos microdado;
+  - não usamos raça/cor fora dos agregados.
+
+### Minimização aplicada na coleta (`loader/coletar_trajetorias.py`)
+
+| Campo original | No lote | Por quê |
+|---|---|---|
+| `aluno` (código da UnB) | `id_vinculo` = SHA-256(sal público + sistema + código + curso + ano), 20 caracteres | O lote precisa de uma chave estável para ser insert-only. O sal é público para que qualquer pessoa regenere o mesmo lote (projeto aberto); ver o risco abaixo |
+| `data_nascimento` | faixa etária no ingresso (5 faixas) | A data exata é o quase-identificador mais forte; a faixa basta para a análise |
+| `bolsa` (uma linha por auxílio) | `assistencia_estudantil` sim/não | O tipo de auxílio revela situação socioeconômica individual |
+| `coordenador`, `id_coordenador` (cadastro de cursos) | descartados | Não servem à análise |
+| `unidade`, `curso`, `cota`, `sexo`, `raca_cor`, `forma_saida` | mantidos, harmonizados | Necessários para a análise; o risco é tratado na supressão |
+
+### Retenção e descarte
+
+- **Brutos:** apagar depois da coleta. Uma nova coleta baixa de novo do portal da UnB.
+- **Lote e banco:** retidos enquanto o projeto existir, porque o dado é público na fonte e o lote reproduz os números.
+- **Sal:** se for perdido, os lotes antigos continuam válidos, mas um lote novo terá outros hashes (um lote novo é um retrato novo).
+
+### Risco de reidentificação
+
+| Combinação | Risco | Mitigação |
+|---|---|---|
+| Curso pequeno + ano + cota + raça (ex.: 2 alunos indígenas de um curso numa coorte) | Alto: alguém da turma reconheceria a pessoa e o desfecho | **Supressão k = 10** em toda contagem e taxa publicada, em todos os recortes. Teste dbt e checagem no CI |
+| Lote do repositório + arquivo público da UnB | Ligar cada linha ao código do aluno da UnB recalculando o hash (o sal é público) | **Risco aceito:** a ligação leva a um arquivo que a própria UnB publica, com mais detalhe que o lote; não revela nada novo. Decisão de 30/11, para o projeto ser aberto e reprodutível por qualquer pessoa (ADR-0008) |
+| Lote do repositório sozinho (perfil × curso × ano) | Médio: perfis raros em cursos pequenos | O microdado não é lido por nenhum papel de consumo nem aparece no portal. O lote fica no repositório para reproduzir a carga, como o lote das reservas |
+| Diferença entre dois recortes publicados (ex.: total − ampla concorrência) | Isolar um grupo pequeno por subtração | Todos os recortes são das mesmas coortes e cada grupo tem k ≥ 10, mas um grupo complementar pequeno pode ser deduzido. **Risco residual aceito:** o dado é aberto pela UnB, com mais detalhe |
+
+## 9. Indicadores de Trajetória do Inep (ADR-0008)
+
+**Não há dado pessoal.** O Inep publica uma linha por curso e coorte, com contagens e taxas agregadas. O lote `data/inep_indicadores_trajetoria/` guarda só isso, e os ZIPs originais ficam fora do git. O Inep não é cruzado com nenhuma base de pessoas: a única ligação é o código do curso (e-MEC) do cadastro da UnB.

@@ -1,15 +1,64 @@
-# G2 — Oferta de Disciplinas UnB (Projeto Integrado BD2, E3/E4)
+# Trajetórias Acadêmicas UnB (Projeto Integrado BD2, Squad G2)
 
-Fonte transacional (OLTP) com o histórico de **vagas reservadas** pelas
-turmas a cada curso de engenharia da FCTE (Campus Gama) e as **versões
-curriculares** desses cursos, a partir de páginas públicas do SIGAA.
+Plataforma de dados com duas frentes, publicadas num mesmo portal:
+
+1. **Trajetórias de toda a UnB** (ADR-0008). Para cada curso, campus e departamento:
+   - quantos alunos se formam, saem ou trocam de curso, e em quanto tempo;
+   - os mesmos indicadores por cota, forma de ingresso, sexo, raça/cor e idade;
+   - a comparação com outras universidades pelo Inep.
+
+   Fonte: Dados Abertos da UnB (SIGRA + SIGAA), 131.563 vínculos de 2010 a 2024, minimizados na coleta (LGPD).
+2. **Reservas da FCTE** (E1–E4, ADR-0003 a 0007): o histórico de **vagas reservadas** pelas turmas a cada curso de engenharia do Campus Gama, das páginas públicas do SIGAA, contado como uma história em sete cenas.
+
+Portal: <https://trajetorias-academicas-bd2-2026-2.github.io/Trajetorias-academicas/>. Localmente, depois de `docker compose up --build`, ele fica em `http://localhost:8080`, e as reservas em `/fcte.html`.
 
 ## Squad G2
 
 Ana Joyce · Gustavo Alves · Gabriel Lima da Silva · Nathan Abreu ·
 Guilherme Evangelista · Angélica Campos · Davi Araújo
 
-## Pergunta de gestão
+## Trajetórias de toda a UnB (ADR-0008)
+
+> Quanto tempo leva para se formar em cada curso da UnB, e quantos alunos
+> concluem, deixam a universidade ou trocam de curso, inclusive por cota e
+> forma de ingresso? Como isso se compara com outras universidades?
+
+| Etapa | Onde | O que faz |
+|---|---|---|
+| Coleta e minimização | [`loader/coletar_trajetorias.py`](loader/coletar_trajetorias.py), [`loader/trajetorias_regras.py`](loader/trajetorias_regras.py) | Baixa SIGRA, SIGAA e o cadastro de cursos de [dados.unb.br](https://dados.unb.br). Troca o código do aluno por um hash (sal público, lote reprodutível), a data de nascimento por faixa etária e os auxílios por sim/não; harmoniza cota, ingresso e desfecho entre os dois sistemas; grava o lote versionado `data/trajetorias_unb_2025-06-17/` |
+| Carga | [`loader/carregar_trajetorias.py`](loader/carregar_trajetorias.py), V015 | Confere o SHA-256 e carrega numa transação no schema `trajetoria`, insert-only por `(lote, id_vinculo)` |
+| Transformação | [`analytics/models/trajetorias/`](analytics/models/trajetorias/) | `fct_vinculos`, `dim_curso_unb`, `mart_trajetoria_coorte`, `mart_trajetoria_recorte`, com supressão de grupos com menos de 10 alunos |
+| Acesso | V016, [`tests/acesso_checks.sql`](tests/acesso_checks.sql) | O painel lê só marts agregados; o microdado e as views de staging ficam fora do alcance dele |
+| Consumo | [`dashboard/static/index.html`](dashboard/static/index.html) | Portal com busca por curso, departamento ou campus |
+
+Gerar um lote novo (só quando o portal da UnB atualizar). Qualquer pessoa consegue, e o mesmo arquivo da UnB gera o mesmo lote:
+
+```bash
+python loader/coletar_trajetorias.py  # baixa, minimiza e grava data/trajetorias_unb_<data>/
+python loader/coletar_inep.py         # precisa de openpyxl e dos ZIPs do Inep em data/inep_trajetoria/
+```
+
+A carga normal (`docker compose up`) só lê os lotes versionados; não precisa de internet.
+
+**Comparação com outras universidades (Inep):**
+
+- Os Indicadores de Trajetória do Inep, coortes 2015 e 2016, são lidos por `loader/coletar_inep.py` a partir dos ZIPs baixados pelo navegador para `data/inep_trajetoria/`, que fica fora do git.
+- O coletor grava o lote `data/inep_indicadores_trajetoria/` (2 MB), que entra pela V018 no schema `inep`.
+- Os marts `mart_comparacao_inep` e `mart_inep_panorama` comparam cada curso da UnB com o mesmo curso nas federais e no Brasil.
+
+**Limites:**
+
+- Só o ano de ingresso é publicado, então o tempo até formar tem erro de até 1 semestre.
+- No SIGAA, o semestre de formatura é estimado pela data de registro do diploma.
+- A base vai até quem entrou em 2024, com a situação dos alunos em 15/07/2024 (data dos arquivos SIGRA/SIGAA no portal).
+- As taxas de resumo usam as coortes de 2010 a 2016, que já tinham 8 anos ou mais de UnB nessa data. As turmas de 2017 a 2024 aparecem ano a ano, como "em andamento".
+- "Engenharia" no Gama foi uma entrada genérica (a escolha da habilitação aparecia como evasão) e fica fora da análise; os vínculos continuam no banco.
+
+Evidências executadas: `./orchestration/evidencias_trajetorias.sh` grava `docs/evidencias/trajetorias-*.txt` e `inep-comparacao.txt`. Defesa: [roteiro](docs/defesa/roteiro.md) e [slides em PDF](docs/defesa/slides-defesa.pdf), gerados por `docs/defesa/gerar_slides.py` com os números da API.
+
+Detalhes e medições no [ADR-0008](docs/adr/0008-trajetorias-unb-e-comparacao-inep.md); proteção de dados em [`docs/lgpd.md`](docs/lgpd.md#8-trajetórias-discentes-adr-0008).
+
+## Pergunta de gestão das reservas da FCTE
 
 > Como evoluíram, entre 2022.1 e 2026.1, as vagas reservadas publicadas
 > para cada curso da FCTE nas disciplinas obrigatórias do currículo de
@@ -47,9 +96,13 @@ institutos, como Cálculo e Física) sem ver como essas reservas evoluíram.
 | Banco de dados | PostgreSQL 16 |
 | Migração | SQL versionado em `db/migrations/`, aplicado em ordem por `db/migrate.sh` com controle em `schema_migrations` |
 | Dados | Lote de coleta versionado em [`data/coleta_publica_2026-09-28/`](data/coleta_publica_2026-09-28/), conferido por SHA-256 ([ADR-0004](docs/adr/0004-coleta-publica-versionada.md)) |
-| Carga | Python (`loader/load_to_db.py`) |
-| Coleta nova de reservas | `loader/coletar_ofertas_por_curso.py` (requests + BeautifulSoup) |
-| Orquestração | Docker Compose |
+| Carga | Python (`loader/load_to_db.py`, `loader/carregar_trajetorias.py`) |
+| Coleta nova | `loader/coletar_ofertas_por_curso.py` (reservas, requests + BeautifulSoup) e `loader/coletar_trajetorias.py` (Dados Abertos da UnB) |
+| Armazenamento aberto (E2) | Parquet zstd + Delta Lake (`deltalake`, sem Spark) |
+| Transformação e testes | dbt 1.8 (snapshots, estrela, marts, testes) e MetricFlow (camada semântica) |
+| Orquestração | `orchestration/run_pipeline.sh` com retry + cron; GitHub Actions publica o portal |
+| Consumo | portal em HTML/JS próprio (sem biblioteca), publicado como cópia por arquivo no GitHub Pages |
+| Camada vetorial (opcional) | pgvector |
 
 ## E2 — ingestão em lote e captura de mudanças
 
@@ -97,14 +150,11 @@ O serviço `analytics` roda o dbt sobre o OLTP:
   e curso, incremental por semestre.
 - **Marts:** `mart_observatorio`, `mart_disciplina_semestre`,
   `mart_cobertura_curriculo` e `metricas_freshness`.
-- **Testes:** 45 testes de esquema, unicidade, integridade referencial,
-  volume e distribuição.
-- **ETL reverso.**
+- **Testes:** testes de esquema, unicidade, integridade referencial,
+  volume e distribuição (o `dbt build` atual, com as trajetórias, roda 84 nós).
 
-O painel, em `http://localhost:8080`, responde à pergunta por curso: série
-de vagas reservadas, matriz disciplina × semestre, ganhos e perdas,
-departamento de origem, obrigatórias sem reserva, fila de revisão e SLA.
-`?curso=FGA_ELET&modo=indice` abre direto num curso e na escala comparada.
+A história das reservas, em `http://localhost:8080/fcte.html`, responde à pergunta em sete cenas.
+`?curso=FGA_ELET` abre direto num curso, e `?modo=estatico` mostra tudo no estado final, para imprimir.
 
 ```bash
 docker compose up --build
@@ -129,18 +179,17 @@ As evidências executadas e o roteiro de defesa estão em
 
 | O quê | Onde |
 |---|---|
-| **Camada semântica:** 8 métricas definidas uma vez (MetricFlow), lidas pelo painel, pela Pauta e pelo CSV | [`analytics/models/semantic/semantica.yml`](analytics/models/semantic/semantica.yml), `analytics/semantica.py` |
-| **ETL reverso:** Pauta da coordenação em `http://localhost:8090`, com fila de envio e reenvio sem duplicar | [`coordenacao/`](coordenacao/), `analytics/etl_reverso.py`, V013 |
+| **Camada semântica:** 8 métricas definidas uma vez (MetricFlow), lidas pelo painel | [`analytics/models/semantic/semantica.yml`](analytics/models/semantic/semantica.yml), `analytics/semantica.py` |
+| **ETL reverso:** entregue na tag `e4` (Pauta da coordenação com fila de envio) e **retirado em 30/11**: os itens eram sobre semestres encerrados, sem oferta prevista para comparar, e não levavam a nenhuma ação | [ADR-0009](docs/adr/0009-retirar-pauta-coordenacao.md), V017; histórico em [`e4-etl-reverso.txt`](docs/evidencias/e4-etl-reverso.txt) |
 | **Acesso:** papéis com privilégio mínimo, RLS por curso, coluna `docente.nome` bloqueada | V012, `tests/acesso_checks.sql` |
 | **Catálogo e linhagem:** dbt docs publicado em `/catalogo/`, linhagem até o SIGAA | [`docs/catalogo-e-linhagem.md`](docs/catalogo-e-linhagem.md) |
 | **LGPD:** inventário, base legal, retenção, descarte (V014) | [`docs/lgpd.md`](docs/lgpd.md) |
-| **Decisões:** ADR-0007 e portfólio dos 5 ADRs com os gatilhos revisados | [`docs/adr/README.md`](docs/adr/README.md) |
+| **Decisões:** ADR-0007 a 0009 e o portfólio com os gatilhos revisados | [`docs/adr/README.md`](docs/adr/README.md) |
 | **Defesa:** roteiro e banco de perguntas | [`docs/defesa/`](docs/defesa/) |
 
 ```bash
 docker compose run --rm --no-deps analytics python /workspace/tests/metricas_consistentes.py   # mesmas métricas em todas as telas
 docker compose --profile test run --rm --no-deps acesso-tests                                 # recorte de linha e coluna
-./orchestration/demo_etl_reverso.sh                                                           # Pauta fora do ar, volta, reenvio
 ./orchestration/demo_descarte.sh                                                              # descarte LGPD (transação revertida)
 ```
 
@@ -261,36 +310,29 @@ senha `g2_dev_only`).
 ## Estrutura do repositório
 
 ```
-data/coleta_publica_2026-09-28/   lote versionado: CSVs, evidências, SHA256SUMS.txt, VALIDACAO.md
-data/calendario_academico.csv     datas oficiais de encerramento de cada semestre, com fonte
+data/
+  coleta_publica_2026-09-28/   lote das reservas: CSVs, evidências, SHA256SUMS.txt
+  trajetorias_unb_2025-06-17/  lote das trajetórias, já minimizado: cursos.csv, vinculos.csv.gz, MANIFESTO.json, SHA256SUMS.txt
+  calendario_academico.csv     encerramento oficial de cada semestre, com fonte
+  brutos/                      arquivos baixados da UnB (fora do git)
 db/
-  migrations/             V001 (esquema base), V002 (correções), V003 (reservas e currículo versionado),
-                          V004 (calendário acadêmico), V005 (currículo de referência fixo em 2026.1)
+  migrations/             V001–V005 reservas (E1) · V006, V010 outbox CDC (E2) · V007–V008 consumo (E3)
+                          V009 pgvector · V011 índice · V012–V014 acesso, Pauta, descarte (E4)
+                          V017 retira a Pauta (ADR-0009)
+                          V015 trajetórias da UnB · V016 microdado fora do consumo
   migrate.sh              aplica migrações pendentes, em ordem, com ON_ERROR_STOP
-  consultas/              consultas de referência (pergunta de gestão e derivadas)
+  consultas/              consultas de referência das reservas
+loader/                   coleta e carga dos dois lotes, regras de harmonização e testes unitários
+ingestion/                E2: lote para Parquet/Delta, consumidor CDC, medições
+analytics/                dbt: snapshots, staging, estrela, marts, semântica, trajetórias, testes
+dashboard/                portal (index.html), história das reservas (fcte.html) e API
+orchestration/            pipeline com retry, cron e demonstrações da E4
+ml/                       camada vetorial (opcional)
+tests/                    testes de dados: origem, analítico, acesso, consistência, catálogo, ML
 docs/
-  adr/                    ADR-0003 (modelagem) e ADR-0004 (coleta); 0001 e 0002 substituídos
-  COLETA_SIGAA_2026-09-28.md   relatório da coleta real
-  carga-de-trabalho.md    caracterização da carga (passo 1)
-  carga-medida.md         números medidos, gerado por caracterizar.py
-  historico.md            o que é insert-only e o que isso permite perguntar
-  diario/                 diário de bordo semanal da Squad
-  AI-USAGE.md             uso de IA e como cada solução foi validada
-loader/
-  config.py               lote, recorte e conexão
-  semestres.py            regras de semestre (só semestres encerrados)
-  parsing.py              horário, turno, docentes, natureza curricular
-  load_to_db.py           validação do lote e carga idempotente
-  coletar_ofertas_por_curso.py   coleta nova de reservas (gera lote)
-  caracterizar.py         mede a carga e gera docs/carga-medida.md
-  run.sh                  testes unitários + carga
-  tests/                  testes unitários
-ml/
-  gerar_embeddings.py     P12: sincroniza textos e gera embeddings (pgvector)
-  consultas/              consultas de similaridade (fora de db/consultas/)
-tests/sanity_checks.sql   testes de dados pós-carga
-tests/ml_checks.sql       checagens da camada vetorial (P13)
-docker-compose.yml
+  adr/                    ADR-0001 a 0008 e o portfólio (README)
+  lgpd.md, catalogo-e-linhagem.md, evidencias/, diario/, defesa/
+.github/workflows/        publicação do portal no GitHub Pages
 ```
 
 ## Decisões principais
@@ -307,10 +349,12 @@ docker-compose.yml
   fonte de cada data); o banco recusa turma coletada antes do encerramento.
 - **Lote versionado com checksum**: a carga não depende do SIGAA
   ([ADR-0004](docs/adr/0004-coleta-publica-versionada.md)).
-- **Uma definição por métrica, e o dado volta para quem age**: camada
-  semântica, cópia por arquivo para o público e ETL reverso por API com fila
-  ([ADR-0007](docs/adr/0007-disponibilizacao-e4.md)). Portfólio e gatilhos em
-  [`docs/adr/README.md`](docs/adr/README.md).
+- **Uma definição por métrica**: camada semântica e cópia por arquivo para o
+  público ([ADR-0007](docs/adr/0007-disponibilizacao-e4.md)). O ETL reverso da
+  E4 foi retirado ([ADR-0009](docs/adr/0009-retirar-pauta-coordenacao.md)).
+- **Trajetórias de toda a UnB**, minimizadas na coleta e com supressão de
+  grupos pequenos ([ADR-0008](docs/adr/0008-trajetorias-unb-e-comparacao-inep.md)).
+  Portfólio e gatilhos em [`docs/adr/README.md`](docs/adr/README.md).
 
 ## Processo da Squad
 

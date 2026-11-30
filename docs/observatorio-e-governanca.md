@@ -11,7 +11,7 @@ Na E4, a governança e o consumo foram refeitos. Este documento só aponta para 
 | Tema | Documento |
 |---|---|
 | Métricas oficiais (definição única, versionada) | [`analytics/models/semantic/semantica.yml`](../analytics/models/semantic/semantica.yml) e [ADR-0007](adr/0007-disponibilizacao-e4.md) |
-| ETL reverso (Pauta da coordenação) | [ADR-0007](adr/0007-disponibilizacao-e4.md), [`e4-etl-reverso.txt`](evidencias/e4-etl-reverso.txt) |
+| ETL reverso (Pauta da coordenação), retirado em 30/11 | [ADR-0009](adr/0009-retirar-pauta-coordenacao.md); histórico em [`e4-etl-reverso.txt`](evidencias/e4-etl-reverso.txt) |
 | Catálogo e linhagem | [`catalogo-e-linhagem.md`](catalogo-e-linhagem.md) e o [catálogo publicado](https://trajetorias-academicas-bd2-2026-2.github.io/Trajetorias-academicas/catalogo/) |
 | LGPD | [`lgpd.md`](lgpd.md) |
 | Controle de acesso (linha e coluna) | [`db/migrations/V012__acesso_e4.sql`](../db/migrations/V012__acesso_e4.sql), [`e4-acesso.txt`](evidencias/e4-acesso.txt) |

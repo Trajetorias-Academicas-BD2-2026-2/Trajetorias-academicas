@@ -1,0 +1,37 @@
+# Trajetórias: supressão de grupos com menos de 10 alunos e acesso do painel
+# Gerado por orchestration/evidencias_trajetorias.sh em 2026-11-30T19:10Z
+
+-- grupos publicados e suprimidos nos marts
+  mart   | publicados | suprimidos | menor_base_publicada 
+---------+------------+------------+----------------------
+ recorte |       2701 |       1197 |                   10
+ coorte  |       1466 |        323 |                   10
+
+-- exemplo: um curso com um grupo de cota suprimido (aparece sem número)
+     curso_nome      |           categoria           | suprimido | ingressantes | taxa_conclusao 
+---------------------+-------------------------------+-----------+--------------+----------------
+ CIÊNCIAS BIOLÓGICAS | Ampla concorrência            | f         |         1050 |         0.5557
+ CIÊNCIAS BIOLÓGICAS | Cota racial UnB               | f         |           98 |         0.5816
+ CIÊNCIAS BIOLÓGICAS | Escola pública (Lei de Cotas) | f         |          185 |         0.4891
+ CIÊNCIAS BIOLÓGICAS | Indígena                      | t         |              |               
+
+-- o papel painel lê os marts, mas não o microdado (V016)
+SET
+ linhas_do_mart_lidas_pelo_painel 
+----------------------------------
+                             3898
+
+ERROR:  permission denied for table fct_vinculos
+
+$ docker compose --profile test run --rm --no-deps analytics-tests
+                      teste                       | status |            detalhe            
+--------------------------------------------------+--------+-------------------------------
+ camada semântica: métricas oficiais gravadas     | ok     | 8 métricas, 820 valores
+ fato analítico com linhas                        | ok     | 1776
+ freshness registrada                             | ok     | 2026-11-30 19:09:41.561916+00
+ integridade: fato -> dim_semestre                | ok     | 0 órfãs
+ SCD: uma versão corrente por disciplina          | ok     | 0 disciplinas com problema
+ SLA: mart até 24 h atrás da origem               | ok     | 0.00 h
+ trajetórias: supressão de grupos com menos de 10 | ok     | 0 grupos expostos
+ unicidade da granularidade turma-curso           | ok     | 0
+

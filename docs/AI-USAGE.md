@@ -165,3 +165,65 @@ O código de dbt, o painel, o ETL reverso e a documentação de governança fora
 revisados pelo grupo e validados com compilação Python, `docker compose
 config` e execução dos testes no ambiente Docker quando disponível. A IA não
 foi usada como substituta da explicação individual na defesa.
+
+## Atualização de 30/11/2026: revisão, trajetórias da UnB e Inep
+
+Ferramenta: **Claude Code** (modelo Claude Opus 5.5), rodando no terminal, com acesso aos dois repositórios e ao Docker local. A sessão foi conduzida por uma integrante da Squad, que tomou as decisões abaixo, com a concordância do grupo para a mudança de escopo.
+
+### O que a IA fez
+
+- **Revisão de consistência entre código e documentação**, com um relatório de pendências: clones desatualizados, páginas citando tabelas removidas, o defeito da recarga depois do descarte LGPD, o papel do painel lendo o OLTP por views. Os achados foram conferidos rodando o pipeline do zero num ambiente Docker isolado.
+- **Investigação das fontes:**
+  - leu o portal de Dados Abertos da UnB e baixou os arquivos de discentes;
+  - mediu cobertura e qualidade, inclusive as armadilhas de juntar SIGRA e SIGAA e as linhas repetidas por auxílio;
+  - achou os links diretos dos ZIPs do Inep, que a Squad baixou pelo navegador.
+- **Código e testes da nova frente:**
+  - coletores e carregadores (`loader/coletar_*.py`, `loader/carregar_*.py`) e regras de harmonização com testes unitários;
+  - migrações V015 a V019 e modelos dbt (fato, dimensão, marts com supressão, comparação com o Inep), com testes;
+  - o portal (`dashboard/static/index.html`) e o ADR-0008/0009;
+  - a seção de LGPD, as evidências, a planilha 2.0, os diários e o roteiro e os slides da defesa.
+- **Correções:**
+  - recarga depois do descarte LGPD;
+  - acesso do painel às views de staging;
+  - índice duplicado da outbox e restos da extensão Inep de outubro.
+
+### O que a Squad decidiu (e a IA executou)
+
+- **Escopo:** voltar ao escopo original, Trajetórias Acadêmicas UnB, e manter as reservas da FCTE como história própria.
+- **Inep:** usá-lo como dado externo, a pedido da professora.
+- **Pauta:** retirar a Pauta da coordenação. A integrante argumentou que os itens eram sobre semestres já encerrados; o ADR-0009 registra o argumento.
+- **Entrada genérica:** tirar "Engenharia" genérica do Gama da análise.
+- **Cotas:** reescrever a cena de forma neutra, para todos os cotistas. A primeira versão gerada destacava só a cota racial, e a integrante apontou o viés.
+- **Turmas encerradas:** manter o resumo com as coortes de 2010 a 2016 e deixar claro que a base vai até 2024.
+- **Projeto aberto:** sal público e lote no repositório, para qualquer pessoa reproduzir.
+- **Visual:** pedir um portal em forma de história, como o da FCTE.
+
+### Erros da IA que foram pegos
+
+- **Data do retrato:** a IA afirmou que os dados de alunos eram de 2025. A conferência dos metadados do portal mostrou que os arquivos são de 15/07/2024, e o texto foi corrigido.
+- **Turma de 100 invisível:** um defeito de CSS deixava a turma de 100 invisível depois da animação. A integrante percebeu na tela, e foi corrigido.
+- **Normalização dos hífens:** uma normalização de hífens mudou códigos como "PRÉ-CADASTRADO". O contador do manifesto revelou o erro, e a função foi separada.
+- **"Portador de diploma":** a regra caía em "outros" por causa de uma abreviação do SIGRA ("Diplom"). O teste unitário pegou.
+
+### Como foi validado
+
+- **Do zero:** o pipeline inteiro rodou várias vezes com o banco apagado (`docker compose down -v`), com:
+  - 35 testes unitários;
+  - 31 testes de origem;
+  - 72 testes dbt (`PASS=95 WARN=1 ERROR=0`);
+  - 17 verificações de acesso;
+  - 558 comparações de consistência;
+  - o catálogo com todas as colunas descritas.
+- **Números:** conferidos contra o banco e entre fontes independentes. A conclusão da UnB na coorte 2016 é de 47,8% pelo Inep e 48,7% pelos dados da UnB.
+- **Paleta:** validada com um script de acessibilidade de cores (daltonismo e contraste).
+- **Limite:** a IA não conseguiu abrir um navegador neste ambiente. O portal foi testado num DOM simulado (jsdom), e o visual foi conferido pela Squad na tela.
+
+Cada integrante deve conseguir explicar, sem citar a IA:
+
+- por que juntar SIGRA e SIGAA;
+- o que é troca de curso e por que não conta como evasão;
+- por que as taxas usam as turmas de 2010 a 2016;
+- o que a supressão k = 10 protege;
+- por que o sal é público;
+- como o Inep define "desistência";
+- por que a Pauta saiu.

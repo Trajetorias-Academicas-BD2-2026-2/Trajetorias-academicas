@@ -1,7 +1,7 @@
 # G2 — Observatório de Reservas UnB
 
 Plataforma integrada de dados sobre reservas de vagas nas disciplinas da UnB,
-da fonte transacional ao observatório analítico e ao ETL reverso.
+da fonte transacional ao observatório analítico, e as trajetórias de toda a UnB.
 
 ## Squad G2
 
@@ -19,7 +19,8 @@ Silva, Nathan Abreu, Guilherme Evangelista, Angélica Campos e Davi Araújo.
 - **E1:** PostgreSQL, migrações, carga reproduzível e histórico insert-only.
 - **E2:** ingestão em lote, Parquet/Delta e outbox transacional.
 - **E3:** dbt, modelo dimensional, testes, freshness, retry, backfill e painel.
-- **E4:** camada semântica, ETL reverso, catálogo, linhagem, LGPD e acesso mínimo.
+- **E4:** camada semântica, catálogo, linhagem, LGPD e acesso mínimo (o ETL reverso foi retirado depois, ADR-0009).
+- **Trajetórias (ADR-0008):** conclusão, evasão e tempo até formar de toda a UnB, por cota e forma de ingresso.
 
 Comece pelo README do projeto na raiz do repositório, depois consulte o
 [observatório e governança](observatorio-e-governanca.md) e o

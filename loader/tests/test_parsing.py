@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bs4 import BeautifulSoup  # noqa: E402
 
 from coletar_ofertas_por_curso import CAMPOS, consolidar, extrair  # noqa: E402
-from parsing import extrair_horario, inferir_turno, normalizar_natureza, parse_docentes  # noqa: E402
+from parsing import docentes_conferem, extrair_horario, inferir_turno, normalizar_natureza, parse_docentes  # noqa: E402
 from semestres import encerrado_em, intervalo, ler_calendario, parse_semestre  # noqa: E402
 
 
@@ -156,6 +156,18 @@ class TestColetor(unittest.TestCase):
                 novas = list(leitor)
         chave = lambda r: tuple(r.values())  # noqa: E731
         self.assertEqual(sorted(novas, key=chave), sorted(linhas, key=chave))
+
+
+
+class TestDocentesConferem(unittest.TestCase):
+    def test_nomes_iguais_em_qualquer_ordem(self):
+        self.assertTrue(docentes_conferem(["ANA", "BRUNO"], ["BRUNO", "ANA"]))
+        self.assertFalse(docentes_conferem(["ANA"], ["CARLA"]))
+
+    def test_depois_do_descarte_confere_so_a_quantidade(self):
+        # V014 pseudonimiza os nomes: o lote original não pode ser recusado por isso
+        self.assertTrue(docentes_conferem(["DOCENTE-0001", "DOCENTE-0002"], ["ANA", "BRUNO"]))
+        self.assertFalse(docentes_conferem(["DOCENTE-0001"], ["ANA", "BRUNO"]))
 
 
 if __name__ == "__main__":
