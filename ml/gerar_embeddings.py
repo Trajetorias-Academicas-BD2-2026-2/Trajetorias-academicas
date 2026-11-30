@@ -7,7 +7,7 @@ configurado. Reexecutar não duplica nem recalcula nada.
 Uso no compose:  docker compose --profile ml run --rm ml
 Uso local:       PGHOST=localhost python ml/gerar_embeddings.py
 
-Variáveis: PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD (como no etl_reverso),
+Variáveis: PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD (como nos demais serviços),
 MODELO_DIR (cache do modelo; padrão ./modelos) e MODELO_REVISAO (commit do
 Hugging Face; padrão fixado abaixo).
 """

@@ -5,8 +5,7 @@ Compara, para todo curso × semestre (e para os totais por curso):
   1. o que o MetricFlow calcula agora (definição em models/semantic/semantica.yml);
   2. analytics.metricas_oficiais (o que os consumidores leem);
   3. analytics.mart_observatorio (o mart da E3);
-  4. a API do painel (/api/observatorio);
-  5. a Pauta da coordenação (itens recebidos pelo ETL reverso).
+  4. a API do painel (/api/observatorio), inclusive a lista "vale conferir".
 
 Qualquer divergência termina com código 1.
     docker compose run --rm --no-deps analytics python /workspace/tests/metricas_consistentes.py
@@ -24,7 +23,6 @@ sys.path.insert(0, "/workspace/analytics")
 from semantica import conectar, consultar  # noqa: E402
 
 PAINEL = os.getenv("PAINEL_URL", "http://dashboard:8080")
-PAUTA = os.getenv("PAUTA_URL", "http://coordenacao:8090")
 TOLERANCIA = 1e-9
 falhas: list[str] = []
 conferidos = Counter()
@@ -86,19 +84,8 @@ def main() -> int:
     for t in api["totais"]:
         igual(f"painel×oficial:{t['metrica']}:{t['curso_codigo']}", t["valor"], oficial[(t["metrica"], t["curso_codigo"], "todos")])
 
-    # 5. Pauta da coordenação
-    itens = http_json(f"{PAUTA}/api/itens")
-    sem_reserva = Counter(i["curso_codigo"] for i in itens if i["tipo"] == "obrigatoria_sem_reserva")
-    for curso in mf_cob:
-        esperado = float(oficial[("obrigatorias_no_curriculo", curso, "todos")]) - float(oficial[("obrigatorias_cobertas", curso, "todos")])
-        igual(f"pauta×oficial:obrigatorias_sem_reserva:{curso}", sem_reserva[curso], esperado)
-    for item in itens:
-        dados = json.loads(item["dados"])
-        if dados["tipo"] == "reserva_grande":
-            igual(f"pauta×oficial:reserva_grande:{dados['curso_codigo']}:{dados['disciplina_codigo']}", dados["valor"],
-                  oficial_disc[(dados["curso_codigo"], dados["disciplina_codigo"], dados["semestre"])])
     for alerta in api["alertas"]:
-        igual(f"painel×pauta:vale_conferir:{alerta['curso_codigo']}:{alerta['disciplina_codigo']}", alerta["vagas_reservadas"],
+        igual(f"painel×oficial:vale_conferir:{alerta['curso_codigo']}:{alerta['disciplina_codigo']}", alerta["vagas_reservadas"],
               oficial_disc[(alerta["curso_codigo"], alerta["disciplina_codigo"], alerta["semestre"])])
 
     print("Valores conferidos por comparação:")
@@ -109,7 +96,7 @@ def main() -> int:
         for f in falhas[:30]:
             print("  " + f)
         return 1
-    print(f"\nOK: {sum(conferidos.values())} valores, 0 divergências entre MetricFlow, tabela oficial, mart, painel e Pauta.")
+    print(f"\nOK: {sum(conferidos.values())} valores, 0 divergências entre MetricFlow, tabela oficial, mart e painel.")
     return 0
 
 

@@ -2,7 +2,7 @@
 # Orquestração do pipeline: um grafo linear de dependências, com retry por etapa.
 #
 #   db (saudável) -> migrate -> loader -> analytics (dbt: freshness, snapshot,
-#   modelos, testes; ETL reverso) -> analytics-tests [-> ml -> ml-tests]
+#   modelos, testes; camada semântica) -> analytics-tests [-> ml -> ml-tests]
 #
 # Cada etapa roda com --no-deps: a ordem é a deste script, não a do Compose,
 # para que uma falha pare o grafo na etapa que falhou e só ela seja repetida.

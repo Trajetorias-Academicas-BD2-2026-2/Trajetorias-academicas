@@ -1,6 +1,6 @@
 # ADR-0007: Métricas na camada semântica do dbt, consumo por cópia em arquivo e ETL reverso por API com fila de envio
 
-- **Status:** aceito
+- **Status:** aceito. A **Decisão 3 (ETL reverso para a Pauta) foi substituída** pelo [ADR-0009](0009-retirar-pauta-coordenacao.md) em 30/11/2026; as decisões 1 e 2 continuam valendo.
 - **Data:** 2026-11-18
 - **Decisores:** Squad G2 — Ana Joyce · Gustavo Alves · Gabriel Lima da Silva · Nathan Abreu · Guilherme Evangelista · Angélica Campos · Davi Araújo
 

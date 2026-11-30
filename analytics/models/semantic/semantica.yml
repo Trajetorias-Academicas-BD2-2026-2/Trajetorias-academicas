@@ -1,7 +1,7 @@
 version: 2
 
 # Camada semântica da E4: cada métrica do observatório é definida AQUI, uma
-# vez. Painel, Pauta da coordenação (ETL reverso) e CSV leem o resultado
+# vez. O painel e a cópia publicada leem o resultado
 # desta definição (analytics.metricas_oficiais, gerada por analytics/semantica.py).
 # Mudou a regra? Mude aqui e suba `meta.versao`.
 
