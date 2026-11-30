@@ -49,6 +49,10 @@ services:
       DATA_DIR: /app/data/coleta_publica_2026-09-28
       # Datas oficiais de encerramento de cada semestre (SAA/UnB)
       CALENDARIO: /app/data/calendario_academico.csv
+      # Trajetórias de toda a UnB (Dados Abertos da UnB), lote já minimizado (LGPD)
+      TRAJ_DIR: /app/data/trajetorias_unb_2025-06-17
+      # Indicadores de Trajetória do Inep (comparação com outras instituições), lote agregado
+      INEP_DIR: /app/data/inep_indicadores_trajetoria
       # Recorte esperado no lote: semestres encerrados, inclusive
       SEMESTRE_INICIO: "2022.1"
       SEMESTRE_FIM: "2026.1"
@@ -132,9 +136,6 @@ services:
     depends_on:
       loader:
         condition: service_completed_successfully
-      coordenacao:
-        condition: service_started
-        required: false
     environment:
       PGHOST: db
       PGPORT: "5432"
@@ -144,10 +145,6 @@ services:
       DBT_ALLOW_EXPERIMENTAL_ADAPTERS: "true"
       BACKFILL_SEMESTRE: ${BACKFILL_SEMESTRE:-}
       FULL_REFRESH: ${FULL_REFRESH:-0}
-      # ETL reverso (E4): usuário só com o que precisa, destino = Pauta da coordenação
-      ETL_PGUSER: etl_reverso
-      ETL_PGPASSWORD: etl_dev_only
-      PAUTA_URL: http://coordenacao:8090
     command: ["bash", "/workspace/analytics/run.sh"]
     volumes:
       - .:/workspace
@@ -197,16 +194,6 @@ services:
     ports:
       - "8080:8080"
 
-  # ETL reverso (E4): o sistema da coordenação, separado do warehouse, com banco próprio.
-  # O coordenador abre http://localhost:8090 antes da negociação de vagas.
-  coordenacao:
-    build: ./coordenacao
-    ports:
-      - "8090:8090"
-    volumes:
-      - pauta_dados:/dados
-
 volumes:
-  pauta_dados:
   db_data:
   ml_modelos:

@@ -21,11 +21,14 @@ INSERT INTO resultado
 SELECT 'freshness registrada', count(*) > 0, coalesce(max(freshness_at)::text, 'nula')
 FROM analytics.mart_observatorio;
 
+-- Trajetórias (ADR-0008): nenhum grupo publicado com menos de 10 alunos
 INSERT INTO resultado
-SELECT 'ETL reverso: itens entregues à Pauta', count(*) FILTER (WHERE status = 'enviado') > 0
-       AND count(*) FILTER (WHERE status = 'pendente') = 0,
-       count(*) FILTER (WHERE status = 'enviado') || ' enviados, ' || count(*) FILTER (WHERE status = 'pendente') || ' pendentes'
-FROM operations.envio_pauta;
+SELECT 'trajetórias: supressão de grupos com menos de 10', count(*) = 0, count(*) || ' grupos expostos'
+FROM (
+  SELECT base FROM analytics.mart_trajetoria_recorte WHERE NOT suprimido AND base < 10
+  UNION ALL
+  SELECT base FROM analytics.mart_trajetoria_coorte WHERE NOT suprimido AND base < 10
+) expostos;
 
 INSERT INTO resultado
 SELECT 'camada semântica: métricas oficiais gravadas', count(DISTINCT metrica) >= 8, count(DISTINCT metrica) || ' métricas, ' || count(*) || ' valores'

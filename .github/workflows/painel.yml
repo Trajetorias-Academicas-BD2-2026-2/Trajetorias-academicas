@@ -18,7 +18,6 @@ on:
       - "db/**"
       - "data/**"
       - "loader/**"
-      - "coordenacao/**"
       - "tests/**"
       - "orchestration/**"
       - "docker-compose.yml"
@@ -42,8 +41,8 @@ jobs:
       - name: Baixar o código
         uses: actions/checkout@v4
 
-      - name: Subir o pipeline (banco, migrações, carga, dbt, métricas, ETL reverso, painel)
-        run: docker compose up -d --build --wait dashboard coordenacao
+      - name: Subir o pipeline (banco, migrações, carga, dbt, métricas, painel)
+        run: docker compose up -d --build --wait dashboard
 
       - name: Testes de dados da origem
         run: docker compose run --rm --no-deps tests
@@ -53,9 +52,6 @@ jobs:
 
       - name: "E4: controle de acesso (recorte de linha e de coluna)"
         run: docker compose --profile test run --rm --no-deps acesso-tests
-
-      - name: "E4: ETL reverso (Pauta fora do ar, volta, reenvio sem duplicar)"
-        run: ./orchestration/demo_etl_reverso.sh
 
       - name: "E4: a mesma métrica com o mesmo valor em todas as telas"
         run: docker compose run --rm --no-deps analytics python /workspace/tests/metricas_consistentes.py
@@ -72,10 +68,12 @@ jobs:
           mkdir -p site
           docker compose up -d --no-deps --force-recreate dashboard
           for tentativa in $(seq 1 20); do
-            if curl -fsS http://localhost:8080/api/observatorio -o site/observatorio.json; then break; fi
+            if curl -fsS http://localhost:8080/api/observatorio -o site/observatorio.json \
+               && curl -fsS http://localhost:8080/api/trajetorias -o site/trajetorias.json; then break; fi
             sleep 2
           done
           cp dashboard/static/index.html site/index.html
+          cp dashboard/static/fcte.html site/fcte.html
           touch site/.nojekyll
 
       - name: Conferir o JSON antes de publicar
@@ -83,6 +81,11 @@ jobs:
           jq -e '(.cursos | length) == 5' site/observatorio.json
           jq -e '(.serie | length) == 45' site/observatorio.json
           jq -e '.freshness.mart_processado_em != null' site/observatorio.json
+          jq -e '.meta.vinculos > 120000' site/trajetorias.json
+          jq -e '(.cursos | length) > 100' site/trajetorias.json
+          jq -e '(.inep | length) > 100 and (.inep_panorama | length) > 0' site/trajetorias.json
+          # LGPD: nenhum grupo publicado com menos de k alunos
+          jq -e '[.recorte[], .coortes[] | select(.suprimido == false and .ingressantes < 10)] | length == 0' site/trajetorias.json
           echo "cursos: $(jq '.cursos | length' site/observatorio.json), série: $(jq '.serie | length' site/observatorio.json), processado em: $(jq -r '.freshness.mart_processado_em' site/observatorio.json)"
 
       - name: Logs dos serviços (se algo falhou)

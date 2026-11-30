@@ -48,6 +48,28 @@ BEGIN
     INSERT INTO resultado VALUES ('painel', 'não lê o OLTP (public.turma)', bloqueado, CASE WHEN bloqueado THEN 'permission denied' ELSE 'LEU' END);
 END $$;
 
+-- V016: o painel lê os marts das trajetórias, mas não o microdado nem as views de staging
+DO $$
+DECLARE n INT; bloqueado BOOLEAN; alvo TEXT;
+BEGIN
+    SET ROLE painel;
+    SELECT count(*) INTO n FROM analytics.mart_trajetoria_recorte;
+    RESET ROLE;
+    INSERT INTO resultado VALUES ('painel', 'lê os indicadores agregados das trajetórias', n > 0, n || ' linhas');
+
+    FOREACH alvo IN ARRAY ARRAY['analytics.fct_vinculos', 'analytics.stg_vinculos', 'analytics.stg_reservas'] LOOP
+        bloqueado := false;
+        SET ROLE painel;
+        BEGIN
+            EXECUTE format('SELECT 1 FROM %s LIMIT 1', alvo);
+        EXCEPTION WHEN insufficient_privilege THEN bloqueado := true;
+        END;
+        RESET ROLE;
+        INSERT INTO resultado VALUES ('painel', 'não lê ' || alvo || ' (microdado ou view sobre o OLTP)', bloqueado,
+            CASE WHEN bloqueado THEN 'permission denied' ELSE 'LEU' END);
+    END LOOP;
+END $$;
+
 -- coordenador também não lê o OLTP
 DO $$
 DECLARE bloqueado BOOLEAN := false;
@@ -77,21 +99,8 @@ BEGIN
 END $$;
 
 -- o ETL reverso lê métricas e escreve só a fila de envio
-DO $$
-DECLARE bloqueado BOOLEAN := false; n INT;
-BEGIN
-    SET ROLE etl_reverso;
-    SELECT count(*) INTO n FROM analytics.metricas_oficiais;
-    BEGIN
-        DELETE FROM analytics.mart_observatorio;
-    EXCEPTION WHEN insufficient_privilege THEN bloqueado := true;
-    END;
-    RESET ROLE;
-    INSERT INTO resultado VALUES ('etl_reverso', 'lê as métricas oficiais', n > 0, format('%s valores', n));
-    INSERT INTO resultado VALUES ('etl_reverso', 'não altera a camada analítica', bloqueado, CASE WHEN bloqueado THEN 'permission denied' ELSE 'APAGOU' END);
-    INSERT INTO resultado VALUES ('etl_reverso', 'escreve na fila de envio',
-        has_table_privilege('etl_reverso', 'operations.envio_pauta', 'UPDATE'), 'UPDATE em operations.envio_pauta');
-END $$;
+
+-- (o papel etl_reverso saiu na V017, ADR-0009)
 
 -- o RLS sobrevive ao dbt, que recria as tabelas a cada execução
 INSERT INTO resultado

@@ -18,7 +18,33 @@ models:
       +materialized: view
     semantic:
       +materialized: table
+    trajetorias:
+      +materialized: table
+      staging:
+        +materialized: view
+
+vars:
+  # Trajetórias (ADR-0008): a situação dos alunos é a de 15/07/2024 (data dos arquivos
+  # SIGRA/SIGAA no portal). Coortes até 2016 já foram acompanhadas por 8 anos ou mais
+  # nessa data e entram nas taxas "de coorte encerrada".
+  traj_retrato_em: '2024-07-15'
+  traj_ultima_coorte_madura: 2016
+  # Supressão (LGPD): grupo com menos de k alunos na base não tem número publicado.
+  traj_k_minimo: 10
+  # Distribuição do tempo até formar só para escopos com pelo menos este número de formados.
+  traj_min_formados_tempo: 30
+  # Inep (ADR-0008, Decisão 4): código da UnB no cadastro do Inep e tamanho mínimo de um
+  # grupo de comparação (cursos iguais em outras instituições) para ser mostrado.
+  inep_co_ies_unb: 2
+  inep_min_cursos_grupo: 3
+  # Cursos fora da análise. "Engenharia" no Gama foi uma entrada genérica: o aluno
+  # escolhia a habilitação depois, com matrícula nova que não se liga à anterior, e a
+  # escolha aparecia como evasão (76%). Os vínculos continuam no OLTP (insert-only);
+  # o staging os exclui. Decisão da Squad em 30/11 (ADR-0008).
+  traj_cursos_excluidos: ['ENGENHARIA|Gama']
 
 # E4: o dbt recria as tabelas de consumo; reaplica RLS e grants (V012) ao fim de cada execução.
 on-run-end:
   - "select operations.aplicar_acesso_analytics()"
+  # V016: microdado das trajetórias e views internas fora do alcance do consumo
+  - "select operations.restringir_microdados()"

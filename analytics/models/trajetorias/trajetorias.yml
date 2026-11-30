@@ -1,0 +1,430 @@
+version: 2
+
+# Trajetórias discentes de toda a UnB (ADR-0008). Fonte: Dados Abertos da UnB
+# (SIGRA + SIGAA), minimizada antes de entrar no repositório
+# (loader/coletar_trajetorias.py) e carregada insert-only no schema trajetoria.
+
+sources:
+  - name: trajetoria
+    description: >
+      Schema trajetoria do OLTP (V015): retratos insert-only dos vínculos de graduação da UnB,
+      a partir do lote data/trajetorias_unb_2025-06-17 (conferido por SHA-256).
+    schema: trajetoria
+    meta:
+      fonte_publica: "https://dados.unb.br/dataset/dados-referente-aos-alunos-de-graduacao-pos-graduacao-latu-sensu-mestrado-e-doutorado"
+      licenca: "CC-BY"
+      lote: "data/trajetorias_unb_2025-06-17"
+      dono: "Squad G2"
+    tables:
+      - name: vinculo
+        description: "Um vínculo aluno–curso por lote. Pseudonimizado: id_vinculo é hash com sal público; sem nome nem data de nascimento."
+        meta: {dado_pessoal: "pseudonimizado", arquivo_do_lote: "vinculos.csv.gz"}
+      - name: curso
+        description: "Cadastro oficial de cursos de graduação da UnB (curso_graduacao.csv), sem os nomes dos coordenadores."
+        meta: {dado_pessoal: false, arquivo_do_lote: "cursos.csv"}
+      - name: lote
+        description: "Lotes de trajetórias carregados, com o SHA-256 conferido e a data da coleta."
+        meta: {dado_pessoal: false}
+
+  - name: inep
+    description: >
+      Schema inep do OLTP (V018): Indicadores de Trajetória da Educação Superior do Inep,
+      coortes 2015 e 2016, um curso por coorte com as taxas finais. Lote
+      data/inep_indicadores_trajetoria (conferido por SHA-256; MD5 do Inep conferido na coleta).
+    schema: inep
+    meta:
+      fonte_publica: "https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/indicadores-de-trajetoria-da-educacao-superior"
+      dono: "Squad G2"
+    tables:
+      - name: curso_coorte
+        description: "Um curso de graduação de qualquer instituição do país por coorte de ingresso: ingressantes, concluintes e desistentes acumulados, taxas TCA, TDA, TAP e conclusão no prazo."
+        meta: {dado_pessoal: false, arquivo_do_lote: "curso_coorte.csv.gz"}
+      - name: lote
+        description: "Lotes do Inep carregados, com o SHA-256 conferido."
+        meta: {dado_pessoal: false}
+
+models:
+  - name: stg_vinculos
+    description: "Vínculos do lote mais recente, com o departamento normalizado e a marca de coorte encerrada. Exclui os cursos de var traj_cursos_excluidos (a entrada genérica Engenharia, no Gama)."
+    meta: {camada: staging, dado_pessoal: "pseudonimizado"}
+    columns:
+      - name: lote
+        description: "Lote de origem (pasta em data/)."
+      - name: id_vinculo
+        description: "Hash SHA-256 (20 caracteres) do vínculo, com sal público: o lote é reprodutível por qualquer pessoa."
+        data_tests: [not_null]
+      - name: fonte
+        description: "Sistema de origem: SIGRA (ingressos 2010–2020, quem saiu até 2020) ou SIGAA (desde 2020)."
+      - name: curso_chave
+        description: "Nome do curso em maiúsculas e sem acento."
+      - name: curso_nome
+        description: "Nome do curso como publicado."
+      - name: campus
+        description: "Campus, derivado da unidade (Darcy Ribeiro, Ceilândia, Gama, Planaltina)."
+      - name: unidade_origem
+        description: "Unidade (SIGAA) ou departamento (SIGRA), em maiúsculas."
+      - name: ano_ingresso
+        description: "Ano de ingresso (os arquivos não trazem o semestre)."
+      - name: coorte_madura
+        description: "Coorte acompanhada por 8 anos ou mais até a data do retrato, 15/07/2024 (ingresso até traj_ultima_coorte_madura)."
+      - name: forma_ingresso
+        description: "Forma de ingresso harmonizada (PAS, Vestibular, Enem/Sisu, Transferência...)."
+      - name: cota
+        description: "Modalidade de cota harmonizada entre SIGRA e SIGAA (9 categorias)."
+      - name: grupo_cota
+        description: "Grupo de cota: ampla concorrência, cota racial UnB, escola pública (Lei de Cotas), indígena, PcD."
+      - name: sexo
+        description: "Sexo como registrado."
+      - name: raca_cor
+        description: "Raça/cor nas categorias do IBGE."
+      - name: faixa_etaria
+        description: "Faixa etária no ano de ingresso (substitui a data de nascimento)."
+      - name: assistencia_estudantil
+        description: "Recebeu algum auxílio estudantil (só SIGAA; nulo no SIGRA)."
+      - name: desfecho
+        description: "formado, evasao, troca_de_curso, ativo, trancado ou outro."
+        data_tests:
+          - accepted_values:
+              values: ['formado', 'evasao', 'troca_de_curso', 'ativo', 'trancado', 'outro']
+      - name: motivo_saida
+        description: "Forma de saída (SIGRA) ou status (SIGAA) original."
+      - name: ano_saida
+        description: "Ano de saída (SIGRA) ou do registro do diploma (SIGAA, formados)."
+      - name: periodo_saida
+        description: "Semestre de saída (1 ou 2)."
+      - name: saida_aproximada
+        description: "Verdadeiro quando o semestre de saída foi estimado pela data de registro do diploma."
+      - name: semestres_cursados
+        description: "Semestres do ingresso até a saída (erro de até 1 semestre)."
+      - name: coletado_em
+        description: "Quando o lote foi coletado do portal."
+      - name: ingerido_em
+        description: "Quando a linha entrou no banco."
+
+  - name: dim_curso_unb
+    description: "Uma linha por curso de graduação da UnB (nome × campus), com unidade, área e turnos do cadastro oficial."
+    meta: {camada: estrela, dado_pessoal: false}
+    data_tests:
+      - unique_combination:
+          columns: [curso_chave, campus]
+    columns:
+      - name: curso_sk
+        description: "Chave do curso: md5(nome sem acento | campus)."
+        data_tests: [unique, not_null]
+      - name: curso_slug
+        description: "Identificador legível para URL (ex.: engenharia-de-software-gama)."
+        data_tests: [unique, not_null]
+      - name: curso_nome
+        description: "Nome do curso (cadastro oficial; para cursos antigos, o nome dos vínculos)."
+      - name: curso_chave
+        description: "Nome do curso em maiúsculas e sem acento."
+      - name: campus
+        description: "Campus do curso."
+        data_tests:
+          - accepted_values:
+              values: ['Darcy Ribeiro', 'Ceilândia', 'Gama', 'Planaltina']
+      - name: unidade
+        description: "Unidade responsável (departamento, instituto ou faculdade)."
+      - name: area_conhecimento
+        description: "Área do conhecimento do cadastro (nula para cursos fora do cadastro)."
+      - name: grau_academico
+        description: "Grau (bacharelado, licenciatura...)."
+      - name: turnos
+        description: "Turnos em que o curso é oferecido."
+      - name: modalidade
+        description: "Presencial ou a distância."
+      - name: codigos_inep
+        description: "Códigos do curso no Inep/e-MEC, para a comparação nacional."
+      - name: em_cadastro
+        description: "O curso está no cadastro oficial atual (falso para nomes antigos que só aparecem no SIGRA)."
+      - name: ativo
+        description: "O curso está ativo no cadastro."
+      - name: vinculos
+        description: "Vínculos do curso no lote."
+      - name: primeiro_ingresso
+        description: "Primeiro ano de ingresso com vínculo."
+      - name: ultimo_ingresso
+        description: "Último ano de ingresso com vínculo."
+
+  - name: fct_vinculos
+    description: "Fato das trajetórias: um vínculo aluno–curso do lote mais recente, sem identificação da pessoa."
+    meta: {camada: estrela, granularidade: "vínculo aluno × curso", dado_pessoal: "pseudonimizado"}
+    columns:
+      - name: id_vinculo
+        description: "Hash do vínculo (sal público)."
+        data_tests: [unique, not_null]
+      - name: curso_sk
+        description: "Curso do vínculo."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_curso_unb')
+              field: curso_sk
+      - name: campus
+        description: "Campus do curso."
+      - name: unidade
+        description: "Unidade responsável pelo curso."
+      - name: ano_ingresso
+        description: "Ano de ingresso."
+      - name: coorte_madura
+        description: "Coorte acompanhada por 8 anos ou mais."
+      - name: fonte
+        description: "SIGRA ou SIGAA."
+      - name: forma_ingresso
+        description: "Forma de ingresso harmonizada."
+      - name: cota
+        description: "Modalidade de cota harmonizada."
+      - name: grupo_cota
+        description: "Grupo de cota."
+      - name: sexo
+        description: "Sexo."
+      - name: raca_cor
+        description: "Raça/cor (IBGE)."
+      - name: faixa_etaria
+        description: "Faixa etária no ingresso."
+      - name: assistencia_estudantil
+        description: "Recebeu auxílio estudantil (só SIGAA)."
+      - name: desfecho
+        description: "Desfecho do vínculo no retrato."
+      - name: ano_saida
+        description: "Ano de saída."
+      - name: periodo_saida
+        description: "Semestre de saída."
+      - name: saida_aproximada
+        description: "Semestre de saída estimado pelo diploma."
+      - name: semestres_cursados
+        description: "Semestres até a saída."
+      - name: lote
+        description: "Lote de origem."
+      - name: ingerido_em
+        description: "Quando a linha entrou no banco."
+
+  - name: mart_trajetoria_coorte
+    description: "Indicadores por coorte de ingresso, para a UnB, cada campus e cada curso. Grupos com menos de 10 alunos ficam suprimidos."
+    meta: {camada: mart, dado_pessoal: false, supressao: "k = 10"}
+    data_tests:
+      - unique_combination:
+          columns: [escopo, escopo_id, ano_ingresso]
+    columns:
+      - name: escopo
+        description: "unb, campus ou curso."
+        data_tests:
+          - accepted_values:
+              values: ['unb', 'campus', 'curso']
+      - name: escopo_id
+        description: "'unb', o nome do campus ou o curso_sk."
+      - name: ano_ingresso
+        description: "Coorte (ano de ingresso)."
+      - name: coorte_madura
+        description: "Coorte acompanhada por 8 anos ou mais (taxas próximas das finais)."
+      - name: suprimido
+        description: "Verdadeiro quando a base tem menos de 10 alunos: todos os números do grupo ficam nulos (proteção contra reidentificação)."
+      - name: ingressantes
+        description: "Vínculos que começaram no grupo (nulo se suprimido)."
+      - name: base
+        description: "Denominador das taxas: ingressantes menos os que saíram por motivo externo (falecimento, anulação, fim de intercâmbio ou convênio)."
+      - name: formados
+        description: "Vínculos que terminaram em formatura."
+      - name: evadidos
+        description: "Vínculos encerrados por abandono, desligamento, cancelamento, jubilamento ou transferência para outra instituição."
+      - name: trocas_de_curso
+        description: "Vínculos encerrados porque o aluno passou para outro curso da UnB (novo vestibular, mudança de curso)."
+      - name: ativos
+        description: "Vínculos ainda ativos no retrato do lote."
+      - name: trancados
+        description: "Vínculos com matrícula trancada no retrato do lote."
+      - name: outros
+        description: "Vínculos encerrados por motivo externo, fora das taxas."
+      - name: taxa_conclusao
+        description: "formados / base (0 a 1)."
+      - name: taxa_evasao
+        description: "evadidos / base (0 a 1). Não inclui troca de curso."
+      - name: taxa_troca_de_curso
+        description: "trocas_de_curso / base (0 a 1)."
+      - name: taxa_ainda_matriculados
+        description: "(ativos + trancados) / base (0 a 1). Alta nas coortes recentes."
+      - name: taxa_conclusao_ate_6_anos
+        description: "Formados em até 12 semestres / base (0 a 1). No SIGAA o semestre de formatura é estimado pela data de registro do diploma."
+      - name: mediana_semestres_ate_formar
+        description: "Mediana de semestres do ingresso à formatura, entre os formados (nula com menos de 10 formados com tempo conhecido). Erro de até 1 semestre: só o ano de ingresso é publicado."
+      - name: media_semestres_ate_formar
+        description: "Média de semestres do ingresso à formatura, entre os formados."
+
+  - name: mart_trajetoria_recorte
+    description: "Indicadores das coortes encerradas (2010–2016), para a UnB, cada campus e cada curso, no total e por cota, forma de ingresso, sexo, raça/cor e faixa etária."
+    meta: {camada: mart, dado_pessoal: false, supressao: "k = 10"}
+    data_tests:
+      - unique_combination:
+          columns: [escopo, escopo_id, dimensao, categoria]
+    columns:
+      - name: escopo
+        description: "unb, campus ou curso."
+      - name: escopo_id
+        description: "'unb', o nome do campus ou o curso_sk."
+      - name: dimensao
+        description: "total, grupo_cota, cota, forma_ingresso, sexo, raca_cor ou faixa_etaria."
+        data_tests:
+          - accepted_values:
+              values: ['total', 'grupo_cota', 'cota', 'forma_ingresso', 'sexo', 'raca_cor', 'faixa_etaria']
+      - name: categoria
+        description: "Categoria dentro da dimensão (ex.: 'Cota racial UnB')."
+      - name: primeira_coorte
+        description: "Primeiro ano de ingresso no grupo."
+      - name: ultima_coorte
+        description: "Último ano de ingresso no grupo."
+      - name: suprimido
+        description: "Verdadeiro quando a base tem menos de 10 alunos: todos os números do grupo ficam nulos (proteção contra reidentificação)."
+      - name: ingressantes
+        description: "Vínculos que começaram no grupo (nulo se suprimido)."
+      - name: base
+        description: "Denominador das taxas: ingressantes menos os que saíram por motivo externo (falecimento, anulação, fim de intercâmbio ou convênio)."
+      - name: formados
+        description: "Vínculos que terminaram em formatura."
+      - name: evadidos
+        description: "Vínculos encerrados por abandono, desligamento, cancelamento, jubilamento ou transferência para outra instituição."
+      - name: trocas_de_curso
+        description: "Vínculos encerrados porque o aluno passou para outro curso da UnB (novo vestibular, mudança de curso)."
+      - name: ativos
+        description: "Vínculos ainda ativos no retrato do lote."
+      - name: trancados
+        description: "Vínculos com matrícula trancada no retrato do lote."
+      - name: outros
+        description: "Vínculos encerrados por motivo externo, fora das taxas."
+      - name: taxa_conclusao
+        description: "formados / base (0 a 1)."
+      - name: taxa_evasao
+        description: "evadidos / base (0 a 1). Não inclui troca de curso."
+      - name: taxa_troca_de_curso
+        description: "trocas_de_curso / base (0 a 1)."
+      - name: taxa_ainda_matriculados
+        description: "(ativos + trancados) / base (0 a 1). Alta nas coortes recentes."
+      - name: taxa_conclusao_ate_6_anos
+        description: "Formados em até 12 semestres / base (0 a 1). No SIGAA o semestre de formatura é estimado pela data de registro do diploma."
+      - name: mediana_semestres_ate_formar
+        description: "Mediana de semestres do ingresso à formatura, entre os formados (nula com menos de 10 formados com tempo conhecido). Erro de até 1 semestre: só o ano de ingresso é publicado."
+      - name: media_semestres_ate_formar
+        description: "Média de semestres do ingresso à formatura, entre os formados."
+
+  - name: meta_trajetorias
+    description: "Uma linha com o lote em uso, a data da coleta e os parâmetros (coorte encerrada, k mínimo) dos indicadores de trajetória."
+    meta: {camada: mart, dado_pessoal: false}
+    columns:
+      - name: lote
+        description: "Lote em uso (pasta em data/)."
+      - name: coletado_em
+        description: "Quando o lote foi coletado do portal de Dados Abertos da UnB."
+      - name: retrato_em
+        description: "Data da situação dos alunos: os arquivos SIGRA/SIGAA do portal são de 15/07/2024."
+      - name: carregado_em
+        description: "Quando o lote entrou no banco."
+      - name: vinculos
+        description: "Vínculos no fato."
+      - name: cursos
+        description: "Cursos na dimensão."
+      - name: primeira_coorte
+        description: "Primeiro ano de ingresso."
+      - name: ultima_coorte
+        description: "Último ano de ingresso."
+      - name: ultima_coorte_madura
+        description: "Última coorte considerada encerrada (8+ anos de acompanhamento)."
+      - name: k_minimo
+        description: "Tamanho mínimo de grupo para publicar números (supressão)."
+      - name: processado_em
+        description: "Quando o dbt gerou esta linha."
+
+  - name: mart_trajetoria_tempo
+    description: "Distribuição do tempo até formar nas coortes encerradas: parcela dos formados por semestre (6 a 20) e acumulada, para a UnB, cada campus e cada curso com 30 formados ou mais."
+    meta: {camada: mart, dado_pessoal: false, supressao: "escopo com 30+ formados"}
+    data_tests:
+      - unique_combination:
+          columns: [escopo, escopo_id, semestres]
+    columns:
+      - name: escopo
+        description: "unb, campus ou curso."
+      - name: escopo_id
+        description: "'unb', o nome do campus ou o curso_sk."
+      - name: semestres
+        description: "Semestres do ingresso à formatura (6 = 6 ou menos; 20 = 20 ou mais)."
+      - name: formados_com_tempo
+        description: "Formados com tempo conhecido no escopo (base da distribuição)."
+      - name: parcela_no_semestre
+        description: "Parcela dos formados que concluiu exatamente nesse semestre (0 a 1)."
+      - name: parcela_ate
+        description: "Parcela acumulada dos formados que concluiu até esse semestre (0 a 1); vale 1 no semestre 20."
+
+  - name: stg_inep_curso_coorte
+    description: "Indicadores de Trajetória do Inep do lote mais recente, com marcas de UnB e de instituição federal."
+    meta: {camada: staging, dado_pessoal: false}
+    columns:
+      - {name: ano_ingresso, description: "Coorte de ingresso (2015 ou 2016)."}
+      - {name: co_ies, description: "Código da instituição no Inep."}
+      - {name: no_ies, description: "Nome da instituição."}
+      - {name: e_unb, description: "A instituição é a UnB (var inep_co_ies_unb)."}
+      - {name: e_federal, description: "Instituição pública federal."}
+      - {name: tp_categoria_administrativa, description: "1 federal, 2 estadual, 3 municipal, 4 e 5 privada, 7 especial."}
+      - {name: tp_organizacao_academica, description: "1 universidade, 2 centro universitário, 3 faculdade, 4 instituto federal, 5 Cefet."}
+      - {name: co_curso, description: "Código do curso no e-MEC."}
+      - {name: no_curso, description: "Nome do curso no Inep."}
+      - {name: co_uf, description: "Unidade da federação do curso."}
+      - {name: tp_grau_academico, description: "1 bacharelado, 2 licenciatura, 3 tecnológico."}
+      - {name: tp_modalidade_ensino, description: "1 presencial, 2 a distância."}
+      - {name: co_cine_rotulo, description: "Código do curso na classificação CINE Brasil (define \"mesmo curso\")."}
+      - {name: no_cine_rotulo, description: "Nome do curso na classificação CINE Brasil."}
+      - {name: co_cine_area_geral, description: "Código da área geral CINE."}
+      - {name: no_cine_area_geral, description: "Nome da área geral CINE."}
+      - {name: prazo_integralizacao, description: "Prazo mínimo do curso, em anos."}
+      - {name: qt_ingressante, description: "Ingressantes da coorte."}
+      - {name: qt_concluinte_acum, description: "Concluintes acumulados até o ano máximo de acompanhamento."}
+      - {name: qt_desistencia_acum, description: "Desistentes acumulados (inclui troca de curso na mesma instituição)."}
+      - {name: qt_falecido_acum, description: "Falecidos acumulados."}
+      - {name: qt_permanencia, description: "Ainda com vínculo no ano final de acompanhamento."}
+      - {name: tca_no_prazo, description: "Taxa de conclusão acumulada no ano previsto de integralização (0 a 100)."}
+
+  - name: mart_comparacao_inep
+    description: "Cada curso da UnB comparado ao mesmo curso (rótulo CINE, grau e modalidade) nas federais e no Brasil, pelo Inep, coortes 2015 e 2016. Taxas ponderadas por ingressantes."
+    meta: {camada: mart, dado_pessoal: false}
+    data_tests:
+      - unique_combination:
+          columns: [curso_sk, ano_ingresso, grupo]
+    columns:
+      - name: curso_sk
+        description: "Curso da UnB."
+        data_tests:
+          - relationships: {to: ref('dim_curso_unb'), field: curso_sk}
+      - {name: ano_ingresso, description: "Coorte do Inep."}
+      - name: grupo
+        description: "UnB (Inep), Federais ou Brasil (os dois últimos sem a UnB)."
+        data_tests:
+          - accepted_values: {values: ['UnB (Inep)', 'Federais', 'Brasil']}
+      - {name: ordem, description: "Ordem de exibição do grupo."}
+      - {name: curso_cine, description: "Nome CINE do curso usado para achar os cursos iguais."}
+      - {name: tp_grau_academico, description: "Grau do curso da UnB no Inep."}
+      - {name: tp_modalidade_ensino, description: "Modalidade do curso da UnB no Inep."}
+      - {name: cursos, description: "Cursos no grupo."}
+      - {name: instituicoes, description: "Instituições no grupo."}
+      - {name: ingressantes, description: "Ingressantes somados."}
+      - {name: taxa_conclusao, description: "Concluintes acumulados / ingressantes (0 a 1)."}
+      - {name: taxa_desistencia, description: "Desistentes acumulados / ingressantes (0 a 1); para o Inep, inclui troca de curso."}
+      - {name: taxa_permanencia, description: "Ainda com vínculo no fim do acompanhamento / ingressantes (0 a 1)."}
+      - {name: taxa_conclusao_no_prazo, description: "Conclusão até o ano previsto de integralização, ponderada (0 a 1)."}
+      - {name: prazo_medio_anos, description: "Prazo mínimo médio dos cursos do grupo, em anos."}
+      - {name: comparavel, description: "Grupo com pelo menos var inep_min_cursos_grupo cursos (a UnB é sempre mostrada)."}
+
+  - name: mart_inep_panorama
+    description: "A UnB, as federais e o Brasil no Inep, por coorte e área geral CINE (cursos presenciais de bacharelado e licenciatura). Taxas ponderadas por ingressantes."
+    meta: {camada: mart, dado_pessoal: false}
+    data_tests:
+      - unique_combination:
+          columns: [ano_ingresso, area, grupo]
+    columns:
+      - {name: ano_ingresso, description: "Coorte do Inep."}
+      - {name: area, description: "Área geral CINE, ou 'Todas as áreas'."}
+      - {name: grupo, description: "UnB, Federais (sem a UnB) ou Brasil (sem a UnB)."}
+      - {name: ordem, description: "Ordem de exibição do grupo."}
+      - {name: cursos, description: "Cursos no grupo."}
+      - {name: instituicoes, description: "Instituições no grupo."}
+      - {name: ingressantes, description: "Ingressantes somados."}
+      - {name: taxa_conclusao, description: "Concluintes acumulados / ingressantes (0 a 1)."}
+      - {name: taxa_desistencia, description: "Desistentes acumulados / ingressantes (0 a 1); inclui troca de curso."}
+      - {name: taxa_permanencia, description: "Ainda com vínculo no fim do acompanhamento / ingressantes (0 a 1)."}
+      - {name: taxa_conclusao_no_prazo, description: "Conclusão até o ano previsto, ponderada (0 a 1)."}

@@ -1,0 +1,50 @@
+{
+  "lote": "trajetorias_unb_2025-06-17",
+  "coletado_em": "2026-11-30T19:04:34+00:00",
+  "retrato_em": "2024-07-15",
+  "nota_retrato": "SIGRA.csv e SIGAA.csv publicados em 15/07/2024: a situação de cada vínculo é a dessa data",
+  "licenca": "CC-BY (Dados Abertos da UnB)",
+  "fontes": [
+    {
+      "arquivo": "SIGRA.csv",
+      "url": "https://dados.unb.br/dataset/5422b7d5-9bbf-47b8-9e94-5e29e5ab22e9/resource/095bf52c-9e71-4742-bbef-4c76c3c1979f/download/sigra.csv",
+      "pagina": "https://dados.unb.br/dataset/dados-referente-aos-alunos-de-graduacao-pos-graduacao-latu-sensu-mestrado-e-doutorado",
+      "sha256_bruto": "100ef16c7b01531fbf3620488945039a88cbafe718c854e4f5f80f19cf1b56ca",
+      "bytes": 25754694
+    },
+    {
+      "arquivo": "SIGAA.csv",
+      "url": "https://dados.unb.br/dataset/5422b7d5-9bbf-47b8-9e94-5e29e5ab22e9/resource/abad7f5d-0c5b-463f-b604-aaaadf99b6f6/download/sigaa.csv",
+      "pagina": "https://dados.unb.br/dataset/dados-referente-aos-alunos-de-graduacao-pos-graduacao-latu-sensu-mestrado-e-doutorado",
+      "sha256_bruto": "c8a9a91d3d5563ba6d0c72c7d21bbe6765cc97bbe11846e7acc2000bdc82e478",
+      "bytes": 20429380
+    },
+    {
+      "arquivo": "curso_graduacao.csv",
+      "url": "https://dados.unb.br/dataset/cbae3cab-650f-487e-b936-0a5576ff757b/resource/0ba5ceeb-63e0-4c96-8251-cb9751fcd874/download/curso_graduacao.csv",
+      "pagina": "https://dados.unb.br/dataset/cursos-de-graduacao",
+      "sha256_bruto": "e177bf449c095a0a833dea1647e2ea99b457f8c299ac3a0b390d3094dcd5ef28",
+      "bytes": 45416
+    }
+  ],
+  "linhas": {
+    "cursos": 157,
+    "vinculos": 131563,
+    "vinculos_SIGAA": 72171,
+    "vinculos_SIGRA": 59392
+  },
+  "tratamento": {
+    "SIGAA: evasão reclassificada como troca de curso (vínculo posterior em outro curso)": 2750,
+    "SIGAA: linha repetida do mesmo vínculo (uma por auxílio), unificada": 19202,
+    "SIGAA: matrícula nunca efetivada (não entra na coorte)": 612,
+    "SIGRA: evasão reclassificada como troca de curso (vínculo posterior em outro curso)": 959,
+    "SIGRA: vínculo repetido (mesmo aluno, curso e ano), mantido o desfecho mais final": 1303
+  },
+  "protecao_de_dados": [
+    "código do aluno substituído por hash SHA-256 com sal público (trajetorias-unb:pseudonimo:v1); o lote é reprodutível por qualquer pessoa",
+    "data de nascimento substituída por faixa etária no ingresso",
+    "auxílios estudantis reduzidos a sim/não",
+    "nomes de coordenadores do cadastro de cursos descartados",
+    "arquivos brutos mantidos só em data/brutos/ (fora do git)"
+  ]
+}
